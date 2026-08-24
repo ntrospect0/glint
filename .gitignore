@@ -27,3 +27,6 @@ credentials/
 .cursor/
 .codex/
 CLAUDE.md
+
+# Local Rust/Android cross-compilation configuration
+.cargo/
