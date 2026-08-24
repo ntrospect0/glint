@@ -277,9 +277,7 @@ fn parse_hourly(h: OpenMeteoHourly) -> Vec<HourlyPoint> {
     let n = h.time.len().min(h.temperature_2m.len());
     let mut out = Vec::with_capacity(n);
     for i in 0..n {
-        if let Ok(time) =
-            chrono::NaiveDateTime::parse_from_str(&h.time[i], "%Y-%m-%dT%H:%M")
-        {
+        if let Ok(time) = chrono::NaiveDateTime::parse_from_str(&h.time[i], "%Y-%m-%dT%H:%M") {
             out.push(HourlyPoint {
                 time,
                 temperature: h.temperature_2m[i],

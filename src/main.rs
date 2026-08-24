@@ -119,7 +119,11 @@ fn main() -> Result<()> {
     } else {
         cli.profile
             .clone()
-            .or_else(|| std::env::var("GLINT_PROFILE").ok().filter(|s| !s.is_empty()))
+            .or_else(|| {
+                std::env::var("GLINT_PROFILE")
+                    .ok()
+                    .filter(|s| !s.is_empty())
+            })
             .unwrap_or_else(|| config::DEFAULT_PROFILE.to_string())
     };
     config::validate_profile_name(&profile)?;

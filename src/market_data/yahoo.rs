@@ -266,12 +266,8 @@ mod tests {
 
     #[test]
     fn downsample_pairs_handles_empty_and_zero_max() {
-        assert_eq!(
-            downsample_pairs(Vec::new(), 100),
-            Vec::<(i64, f64)>::new()
-        );
+        assert_eq!(downsample_pairs(Vec::new(), 100), Vec::<(i64, f64)>::new());
         let s: Vec<(i64, f64)> = vec![(1, 1.0), (2, 2.0), (3, 3.0)];
         assert_eq!(downsample_pairs(s.clone(), 0), s);
     }
-
 }

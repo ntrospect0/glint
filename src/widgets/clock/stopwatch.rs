@@ -216,44 +216,43 @@ impl ClockWidget {
         // auto-shows the most recent laps), so last_laps_max_scroll
         // is set to 0 — j/k return Ignored at Full tier, which is
         // correct since the table is not user-scrollable.
-        let (laps_max_scroll, applied_scroll) =
-            if inner.height <= top_h + 2 {
+        let (laps_max_scroll, applied_scroll) = if inner.height <= top_h + 2 {
+            (0usize, 0usize)
+        } else {
+            let laps_rect = Rect {
+                x: inner.x,
+                y: inner.y + top_h + 1,
+                width: inner.width,
+                height: inner.height - top_h - 2,
+            };
+            if tier == ViewTier::Full {
+                // Full-tier: structured table regardless of lap count
+                // (shows header + "no laps recorded" when empty).
+                self.render_stopwatch_lap_table(frame, laps_rect, &laps);
+                (0usize, 0usize)
+            } else if laps.is_empty() {
                 (0usize, 0usize)
             } else {
-                let laps_rect = Rect {
-                    x: inner.x,
-                    y: inner.y + top_h + 1,
-                    width: inner.width,
-                    height: inner.height - top_h - 2,
-                };
-                if tier == ViewTier::Full {
-                    // Full-tier: structured table regardless of lap count
-                    // (shows header + "no laps recorded" when empty).
-                    self.render_stopwatch_lap_table(frame, laps_rect, &laps);
-                    (0usize, 0usize)
-                } else if laps.is_empty() {
-                    (0usize, 0usize)
+                // Pre-compute the maximum scroll for this pane so we
+                // can clamp `laps_scroll` BEFORE rendering — handles
+                // the after-restart "scroll to end" sentinel and any
+                // pane-shrink event that would otherwise leave the
+                // user scrolled past the end with a blank list. Max
+                // scroll = however far we can advance while keeping
+                // one lap row visible (the bottom one) plus the
+                // `↑ N more` cue.
+                let pane_h = laps_rect.height as usize;
+                let total = laps.len();
+                let max_scroll = if total > pane_h {
+                    total - (pane_h - 1)
                 } else {
-                    // Pre-compute the maximum scroll for this pane so we
-                    // can clamp `laps_scroll` BEFORE rendering — handles
-                    // the after-restart "scroll to end" sentinel and any
-                    // pane-shrink event that would otherwise leave the
-                    // user scrolled past the end with a blank list. Max
-                    // scroll = however far we can advance while keeping
-                    // one lap row visible (the bottom one) plus the
-                    // `↑ N more` cue.
-                    let pane_h = laps_rect.height as usize;
-                    let total = laps.len();
-                    let max_scroll = if total > pane_h {
-                        total - (pane_h - 1)
-                    } else {
-                        0
-                    };
-                    let clamped = laps_scroll.min(max_scroll);
-                    self.render_stopwatch_laps(frame, laps_rect, &laps, clamped);
-                    (max_scroll, clamped)
-                }
-            };
+                    0
+                };
+                let clamped = laps_scroll.min(max_scroll);
+                self.render_stopwatch_laps(frame, laps_rect, &laps, clamped);
+                (max_scroll, clamped)
+            }
+        };
         let mut st = self.state.lock().expect("clock state poisoned");
         st.last_laps_max_scroll = laps_max_scroll;
         st.laps_scroll = applied_scroll;
@@ -271,12 +270,7 @@ impl ClockWidget {
     /// are shown (the table auto-tails), with a "↑ N earlier laps" cue
     /// in the first row. This matches the behavior a developer expects
     /// from a live timing tool — the freshest split is always visible.
-    fn render_stopwatch_lap_table(
-        &self,
-        frame: &mut Frame,
-        area: Rect,
-        laps: &[Duration],
-    ) {
+    fn render_stopwatch_lap_table(&self, frame: &mut Frame, area: Rect, laps: &[Duration]) {
         if area.height == 0 {
             return;
         }
@@ -377,7 +371,12 @@ impl ClockWidget {
             .unwrap_or(0)
             .min(area.width);
         let x = area.x + area.width.saturating_sub(block_width) / 2;
-        let centered = Rect { x, y: area.y, width: block_width, height: area.height };
+        let centered = Rect {
+            x,
+            y: area.y,
+            width: block_width,
+            height: area.height,
+        };
         frame.render_widget(Paragraph::new(lines).alignment(Alignment::Left), centered);
     }
 
@@ -452,10 +451,7 @@ impl ClockWidget {
                     format!("Lap {num:02} - {}", format_hms_ms(laps[i])),
                     main_style,
                 ),
-                Span::styled(
-                    format!(" ({})", format_hms_ms(gap)),
-                    self.theme.text_dim,
-                ),
+                Span::styled(format!(" ({})", format_hms_ms(gap)), self.theme.text_dim),
             ]));
         }
         if has_below {
@@ -466,10 +462,7 @@ impl ClockWidget {
             )));
         }
 
-        frame.render_widget(
-            Paragraph::new(lines).alignment(Alignment::Center),
-            area,
-        );
+        frame.render_widget(Paragraph::new(lines).alignment(Alignment::Center), area);
     }
 
     pub(super) fn handle_key_stopwatch_mode(&mut self, key: KeyEvent) -> EventResult {

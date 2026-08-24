@@ -298,8 +298,17 @@ fn dump_weather_glyphs() {
     let path = "/tmp/weather_glyphs.txt";
     let mut f = std::fs::File::create(path).expect("create dump file");
     writeln!(f, "Weather glyph dump — half-block ASCII").unwrap();
-    writeln!(f, "Slot reserved: {} char rows (MAX_HEIGHT_CHARS)", MAX_HEIGHT_CHARS).unwrap();
-    writeln!(f, "═══════════════════════════════════════════════════════════════").unwrap();
+    writeln!(
+        f,
+        "Slot reserved: {} char rows (MAX_HEIGHT_CHARS)",
+        MAX_HEIGHT_CHARS
+    )
+    .unwrap();
+    writeln!(
+        f,
+        "═══════════════════════════════════════════════════════════════"
+    )
+    .unwrap();
     for (name, icon) in all {
         let char_rows = (icon.height as usize).div_ceil(2);
         writeln!(
@@ -595,7 +604,6 @@ fn bottom_block_shorter_lines_are_more_indented_than_forecast_rows() {
 // ViewTier::Full render tests (zoomed / dashboard-filling pane)
 // ─────────────────────────────────────────────────────────────────────────────
 
-
 /// At Full size with full data, the 7-day forecast section header must appear
 /// and at least 7 weekday rows must render (proving more than the 3-day unzoomed block).
 /// Uses a taller terminal (120×55) so the forecast + hourly both fit within the card.
@@ -612,7 +620,8 @@ fn full_tier_renders_7day_forecast_and_detail_strip() {
     let widget = WeatherWidget::default();
     {
         let mut st = widget.state.lock().unwrap();
-        st.data_by_key.insert(loc_key(49.166, -123.133), make_full_data());
+        st.data_by_key
+            .insert(loc_key(49.166, -123.133), make_full_data());
     }
 
     let backend = TestBackend::new(w, h);
@@ -652,7 +661,8 @@ fn full_tier_home_column_shows_wind_speed() {
     let widget = WeatherWidget::default();
     {
         let mut st = widget.state.lock().unwrap();
-        st.data_by_key.insert(loc_key(49.166, -123.133), make_full_data());
+        st.data_by_key
+            .insert(loc_key(49.166, -123.133), make_full_data());
     }
 
     let backend = TestBackend::new(120, 38);
@@ -681,7 +691,8 @@ fn full_tier_renders_hourly_section_header() {
     let widget = WeatherWidget::default();
     {
         let mut st = widget.state.lock().unwrap();
-        st.data_by_key.insert(loc_key(49.166, -123.133), make_full_data());
+        st.data_by_key
+            .insert(loc_key(49.166, -123.133), make_full_data());
     }
 
     let backend = TestBackend::new(120, 38);
@@ -712,7 +723,8 @@ fn full_tier_hourly_chart_shows_hi_lo_labels() {
     let widget = WeatherWidget::default();
     {
         let mut st = widget.state.lock().unwrap();
-        st.data_by_key.insert(loc_key(49.166, -123.133), make_full_data());
+        st.data_by_key
+            .insert(loc_key(49.166, -123.133), make_full_data());
     }
 
     // 120×55: tall enough that the hourly chart section fits comfortably.
@@ -777,7 +789,8 @@ fn full_tier_hourly_chart_narrow_width_no_labels_no_panic() {
     let widget = WeatherWidget::default();
     {
         let mut st = widget.state.lock().unwrap();
-        st.data_by_key.insert(loc_key(49.166, -123.133), make_full_data());
+        st.data_by_key
+            .insert(loc_key(49.166, -123.133), make_full_data());
     }
 
     // 105×38: minimum Full-tier width (105 >= FULL_MIN_W) with enough height
@@ -938,8 +951,10 @@ fn build_two_city_widget_with_data() -> WeatherWidget {
     let w = build_widget(cfg);
     {
         let mut st = w.state.lock().unwrap();
-        st.data_by_key.insert(loc_key(49.166, -123.133), make_full_data());
-        st.data_by_key.insert(loc_key(35.68, 139.76), make_full_data());
+        st.data_by_key
+            .insert(loc_key(49.166, -123.133), make_full_data());
+        st.data_by_key
+            .insert(loc_key(35.68, 139.76), make_full_data());
     }
     w
 }
@@ -1271,9 +1286,8 @@ fn full_tier_separator_is_interior_not_at_edges() {
     // With 2 cities PinnedGrid places them in the first two of N equal columns
     // so the separator lands near the first column boundary — well away from
     // both edges. We just verify it's not at x=0 or x=area.right()-1.
-    let sep_in_interior = (area.y..area.bottom()).any(|y| {
-        (area.x + 1..area.right() - 1).any(|x| buf[(x, y)].symbol() == "│")
-    });
+    let sep_in_interior = (area.y..area.bottom())
+        .any(|y| (area.x + 1..area.right() - 1).any(|x| buf[(x, y)].symbol() == "│"));
     assert!(
         sep_in_interior,
         "Full-tier '│' separator must appear in the interior of the buffer \
@@ -1317,9 +1331,8 @@ fn full_tier_separator_between_home_and_secondary_columns() {
     // Find any `│` on any row that is between richmond_xs[0] and tokyo_xs[0].
     let richmond_x = richmond_xs[0];
     let tokyo_x = tokyo_xs[0];
-    let sep_between = (area.y..area.bottom()).any(|y| {
-        (richmond_x..tokyo_x).any(|x| buf[(x, y)].symbol() == "│")
-    });
+    let sep_between =
+        (area.y..area.bottom()).any(|y| (richmond_x..tokyo_x).any(|x| buf[(x, y)].symbol() == "│"));
     assert!(
         sep_between,
         "A '│' separator must appear between Richmond (x={richmond_x}) and \
@@ -1348,9 +1361,8 @@ fn standard_tier_no_column_separator() {
     let area = buf.area;
     // Exclude the outermost border column (x = area.x) which draws `│` as part
     // of the bordered block. Scan only the interior.
-    let interior_sep = (area.y + 1..area.bottom() - 1).any(|y| {
-        (area.x + 1..area.right() - 1).any(|x| buf[(x, y)].symbol() == "│")
-    });
+    let interior_sep = (area.y + 1..area.bottom() - 1)
+        .any(|y| (area.x + 1..area.right() - 1).any(|x| buf[(x, y)].symbol() == "│"));
     assert!(
         !interior_sep,
         "Standard tier must NOT render interior '│' separators (those are Full-tier only)"
@@ -1373,9 +1385,8 @@ fn expanded_tier_no_column_separator() {
 
     let buf = terminal.backend().buffer();
     let area = buf.area;
-    let interior_sep = (area.y + 1..area.bottom() - 1).any(|y| {
-        (area.x + 1..area.right() - 1).any(|x| buf[(x, y)].symbol() == "│")
-    });
+    let interior_sep = (area.y + 1..area.bottom() - 1)
+        .any(|y| (area.x + 1..area.right() - 1).any(|x| buf[(x, y)].symbol() == "│"));
     assert!(
         !interior_sep,
         "Expanded tier must NOT render interior '│' separators (those are Full-tier only)"
@@ -1416,9 +1427,8 @@ fn full_tier_two_cities_centered_not_stretched() {
     // Cards are centered: each city's card border must appear well away from
     // x=0. Home card starts at x=79; any `│` past x=60 (the left quarter)
     // confirms cards are not left-clustered.
-    let sep_past_quarter = (area.y..area.bottom()).any(|y| {
-        (area.x + w / 4..area.right() - 1).any(|x| buf[(x, y)].symbol() == "│")
-    });
+    let sep_past_quarter = (area.y..area.bottom())
+        .any(|y| (area.x + w / 4..area.right() - 1).any(|x| buf[(x, y)].symbol() == "│"));
     assert!(
         sep_past_quarter,
         "a card border '│' must appear past the left quarter (centered layout), \
@@ -1431,7 +1441,10 @@ fn full_tier_two_cities_centered_not_stretched() {
         .find(|&y| row_text(buf, y).contains("Tokyo"))
         .expect("Tokyo label must appear in Full-tier grid");
     let tokyo_xs = column_x_of(buf, tokyo_y, "Tokyo");
-    assert!(!tokyo_xs.is_empty(), "Tokyo label x-positions must be found");
+    assert!(
+        !tokyo_xs.is_empty(),
+        "Tokyo label x-positions must be found"
+    );
     assert!(
         tokyo_xs[0] > w / 2,
         "Tokyo column must start in the right half of the buffer (centered layout); tokyo_x={}",
@@ -1503,7 +1516,8 @@ fn full_tier_hourly_is_above_forecast() {
     let widget = WeatherWidget::default();
     {
         let mut st = widget.state.lock().unwrap();
-        st.data_by_key.insert(loc_key(49.166, -123.133), make_full_data());
+        st.data_by_key
+            .insert(loc_key(49.166, -123.133), make_full_data());
     }
 
     let backend = TestBackend::new(120, 55);
@@ -1514,7 +1528,8 @@ fn full_tier_hourly_is_above_forecast() {
 
     let buf = terminal.backend().buffer();
 
-    let hourly_y = find_row_with(buf, "Next 24h").expect("'Next 24h' header must appear at Full tier");
+    let hourly_y =
+        find_row_with(buf, "Next 24h").expect("'Next 24h' header must appear at Full tier");
     let forecast_y = find_row_with(buf, "7-day").expect("'7-day' header must appear at Full tier");
 
     assert!(
@@ -1535,7 +1550,8 @@ fn full_tier_forecast_rows_are_centered() {
     let widget = WeatherWidget::default();
     {
         let mut st = widget.state.lock().unwrap();
-        st.data_by_key.insert(loc_key(49.166, -123.133), make_full_data());
+        st.data_by_key
+            .insert(loc_key(49.166, -123.133), make_full_data());
     }
 
     let backend = TestBackend::new(120, 55);
@@ -1548,8 +1564,7 @@ fn full_tier_forecast_rows_are_centered() {
     let area = buf.area;
 
     // Find a row that contains a weekday abbreviation AND appears after the 7-day header.
-    let forecast_header_y = find_row_with(buf, "7-day")
-        .expect("'7-day' header must appear");
+    let forecast_header_y = find_row_with(buf, "7-day").expect("'7-day' header must appear");
     let weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
     // Find the first forecast data row (not the header line itself).
@@ -1588,8 +1603,16 @@ fn update_prefetches_all_configured_cities() {
         latitude: Some(49.166),
         longitude: Some(-123.133),
         cities: vec![
-            WeatherCity { label: "Tokyo".into(), latitude: 35.68, longitude: 139.76 },
-            WeatherCity { label: "London".into(), latitude: 51.51, longitude: -0.13 },
+            WeatherCity {
+                label: "Tokyo".into(),
+                latitude: 35.68,
+                longitude: 139.76,
+            },
+            WeatherCity {
+                label: "London".into(),
+                latitude: 51.51,
+                longitude: -0.13,
+            },
         ],
         ..WeatherConfig::default()
     };
@@ -1615,7 +1638,11 @@ fn update_prefetches_all_configured_cities() {
     );
     // All three trackers must be seeded so the first update() call
     // will schedule fetches for them when due.
-    assert_eq!(st.poll_by_key.len(), 3, "expected exactly 3 poll trackers (home + 2 extras)");
+    assert_eq!(
+        st.poll_by_key.len(),
+        3,
+        "expected exactly 3 poll trackers (home + 2 extras)"
+    );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1655,9 +1682,11 @@ fn build_widget_with_n_extra_cities(n: usize) -> WeatherWidget {
     let w = build_widget(cfg);
     {
         let mut st = w.state.lock().unwrap();
-        st.data_by_key.insert(loc_key(49.166, -123.133), make_full_data());
+        st.data_by_key
+            .insert(loc_key(49.166, -123.133), make_full_data());
         for (i, _city) in extras.iter().enumerate() {
-            st.data_by_key.insert(loc_key(10.0 + i as f64, 0.0), make_full_data());
+            st.data_by_key
+                .insert(loc_key(10.0 + i as f64, 0.0), make_full_data());
         }
     }
     w
@@ -1911,8 +1940,8 @@ fn full_tier_card_width_is_48() {
     let buf = terminal.backend().buffer();
 
     // Skip the outer widget border row (y=0); find the first inner card top border.
-    let top_y = find_card_top_border_y(buf)
-        .expect("must find inner card top-border row (╭ at x > area.x)");
+    let top_y =
+        find_card_top_border_y(buf).expect("must find inner card top-border row (╭ at x > area.x)");
 
     let left_xs = card_left_border_xs(buf, top_y);
     let right_xs = card_right_border_xs(buf, top_y);
@@ -1932,11 +1961,9 @@ fn full_tier_card_width_is_48() {
     for i in 0..left_xs.len().min(right_xs.len()) {
         let card_width = right_xs[i] - left_xs[i] + 1;
         assert_eq!(
-            card_width,
-            48,
+            card_width, 48,
             "card {i} width must be 48; got {card_width} (╭ at x={}, ╮ at x={})",
-            left_xs[i],
-            right_xs[i]
+            left_xs[i], right_xs[i]
         );
     }
 }
@@ -1957,8 +1984,7 @@ fn full_tier_inter_card_gap_is_one_column() {
 
     let buf = terminal.backend().buffer();
 
-    let top_y = find_card_top_border_y(buf)
-        .expect("must find inner card top-border row");
+    let top_y = find_card_top_border_y(buf).expect("must find inner card top-border row");
 
     let left_xs = card_left_border_xs(buf, top_y);
     let right_xs = card_right_border_xs(buf, top_y);
@@ -1968,12 +1994,10 @@ fn full_tier_inter_card_gap_is_one_column() {
     if left_xs.len() >= 2 && right_xs.len() >= 2 {
         let gap = left_xs[1].saturating_sub(right_xs[0]).saturating_sub(1);
         assert_eq!(
-            gap,
-            1,
+            gap, 1,
             "inter-card gap must be 1 column; got {gap} \
              (card0 right=x{}, card1 left=x{})",
-            right_xs[0],
-            left_xs[1]
+            right_xs[0], left_xs[1]
         );
     }
 }
@@ -2002,15 +2026,14 @@ fn full_tier_card_content_inset_is_2() {
     let buf = terminal.backend().buffer();
     let area = buf.area;
 
-    let top_y = find_card_top_border_y(buf)
-        .expect("must find inner card top-border row");
+    let top_y = find_card_top_border_y(buf).expect("must find inner card top-border row");
     let left_xs = card_left_border_xs(buf, top_y);
     assert!(!left_xs.is_empty(), "must find at least one card");
 
     let card_inner_x = left_xs[0] + 1; // first column inside the card border
-    // The 2-col left margin means columns card_inner_x and card_inner_x+1 must be
-    // blank (space) throughout all rows that carry text content (skip the top border row).
-    // We scan a few rows below the card top border to catch content rows.
+                                       // The 2-col left margin means columns card_inner_x and card_inner_x+1 must be
+                                       // blank (space) throughout all rows that carry text content (skip the top border row).
+                                       // We scan a few rows below the card top border to catch content rows.
     let content_start_y = top_y + 1; // first row inside the card
     let scan_rows = 8u16;
 
@@ -2059,8 +2082,7 @@ fn full_tier_card_group_is_centered() {
     let buf = terminal.backend().buffer();
     let area = buf.area;
 
-    let top_y = find_card_top_border_y(buf)
-        .expect("must find inner card top-border row");
+    let top_y = find_card_top_border_y(buf).expect("must find inner card top-border row");
 
     let left_xs = card_left_border_xs(buf, top_y);
     let right_xs = card_right_border_xs(buf, top_y);
@@ -2113,8 +2135,7 @@ fn full_tier_cards_do_not_stretch_beyond_48() {
 
     let buf = terminal.backend().buffer();
 
-    let top_y = find_card_top_border_y(buf)
-        .expect("must find inner card top-border row");
+    let top_y = find_card_top_border_y(buf).expect("must find inner card top-border row");
 
     let left_xs = card_left_border_xs(buf, top_y);
     let right_xs = card_right_border_xs(buf, top_y);
@@ -2147,7 +2168,8 @@ fn full_tier_single_city_card_is_48_wide_and_centered() {
     let widget = WeatherWidget::default();
     {
         let mut st = widget.state.lock().unwrap();
-        st.data_by_key.insert(loc_key(49.166, -123.133), make_full_data());
+        st.data_by_key
+            .insert(loc_key(49.166, -123.133), make_full_data());
     }
 
     let (w, h) = (120u16, 38u16);
@@ -2159,8 +2181,7 @@ fn full_tier_single_city_card_is_48_wide_and_centered() {
 
     let buf = terminal.backend().buffer();
 
-    let top_y = find_card_top_border_y(buf)
-        .expect("must find inner card top-border row");
+    let top_y = find_card_top_border_y(buf).expect("must find inner card top-border row");
 
     let left_xs = card_left_border_xs(buf, top_y);
     let right_xs = card_right_border_xs(buf, top_y);
@@ -2169,7 +2190,10 @@ fn full_tier_single_city_card_is_48_wide_and_centered() {
     assert_eq!(right_xs.len(), 1, "single city → 1 card right border (╮)");
 
     let card_width = right_xs[0] - left_xs[0] + 1;
-    assert_eq!(card_width, 48, "single card must be 48 cols wide; got {card_width}");
+    assert_eq!(
+        card_width, 48,
+        "single card must be 48 cols wide; got {card_width}"
+    );
 
     // Centering: body_x = 1 (inside outer widget border at x=0).
     // outer_left = card_left - body_x. outer_right = (body_x + inner_width - 1) - card_right.
@@ -2243,7 +2267,8 @@ fn full_tier_8daily_entries_renders_7day_header_and_7_rows() {
     let widget = WeatherWidget::default();
     {
         let mut st = widget.state.lock().unwrap();
-        st.data_by_key.insert(loc_key(49.166, -123.133), make_full_data());
+        st.data_by_key
+            .insert(loc_key(49.166, -123.133), make_full_data());
     }
 
     // 120×55: tall enough to show the full 7-day block inside a Full-tier card.
@@ -2405,7 +2430,10 @@ fn full_tier_footer_at_mid_scroll_shows_both_arrows() {
         .unwrap();
 
     let max_scroll = widget.state.lock().unwrap().last_grid_max_scroll;
-    assert!(max_scroll >= 2, "need at least 2 scroll positions for mid-scroll test");
+    assert!(
+        max_scroll >= 2,
+        "need at least 2 scroll positions for mid-scroll test"
+    );
 
     // Set to a mid position: 0 < offset < max_scroll.
     widget.state.lock().unwrap().grid_scroll_offset = max_scroll / 2;
@@ -2429,7 +2457,9 @@ fn full_tier_footer_at_mid_scroll_shows_both_arrows() {
 /// whose cell symbol is not a space. Returns None when the row is entirely blank.
 fn last_text_x(buf: &ratatui::buffer::Buffer, y: u16) -> Option<u16> {
     let area = buf.area;
-    (area.x..area.right()).rev().find(|&x| buf[(x, y)].symbol() != " ")
+    (area.x..area.right())
+        .rev()
+        .find(|&x| buf[(x, y)].symbol() != " ")
 }
 
 /// Return true when every cell in row `y` between columns `x_start..x_end` is
@@ -2457,7 +2487,8 @@ fn full_tier_exactly_one_blank_between_conditions_and_hourly() {
     let widget = WeatherWidget::default();
     {
         let mut st = widget.state.lock().unwrap();
-        st.data_by_key.insert(loc_key(49.166, -123.133), make_full_data());
+        st.data_by_key
+            .insert(loc_key(49.166, -123.133), make_full_data());
     }
 
     let backend = TestBackend::new(120, 55);
@@ -2506,7 +2537,8 @@ fn full_tier_7day_header_spans_full_content_width() {
     let widget = WeatherWidget::default();
     {
         let mut st = widget.state.lock().unwrap();
-        st.data_by_key.insert(loc_key(49.166, -123.133), make_full_data());
+        st.data_by_key
+            .insert(loc_key(49.166, -123.133), make_full_data());
     }
 
     let backend = TestBackend::new(120, 55);
@@ -2519,18 +2551,16 @@ fn full_tier_7day_header_spans_full_content_width() {
 
     let hourly_y =
         find_row_with(buf, "Next 24h").expect("'Next 24h' header must appear at Full tier");
-    let forecast_y =
-        find_row_with(buf, "7-day").expect("'7-day' header must appear at Full tier");
+    let forecast_y = find_row_with(buf, "7-day").expect("'7-day' header must appear at Full tier");
 
     // Both headers must reach the same rightmost column: the full content width.
-    let hourly_right = last_text_x(buf, hourly_y)
-        .expect("Next 24h header must contain non-space text");
-    let forecast_right = last_text_x(buf, forecast_y)
-        .expect("7-day header must contain non-space text");
+    let hourly_right =
+        last_text_x(buf, hourly_y).expect("Next 24h header must contain non-space text");
+    let forecast_right =
+        last_text_x(buf, forecast_y).expect("7-day header must contain non-space text");
 
     assert_eq!(
-        forecast_right,
-        hourly_right,
+        forecast_right, hourly_right,
         "7-day header must span to the same rightmost column as Next 24h header \
          (both fill the full content width); 7-day right={forecast_right}, \
          Next 24h right={hourly_right}"
@@ -2551,7 +2581,8 @@ fn full_tier_exactly_one_blank_between_rain_and_7day_header() {
     let widget = WeatherWidget::default();
     {
         let mut st = widget.state.lock().unwrap();
-        st.data_by_key.insert(loc_key(49.166, -123.133), make_full_data());
+        st.data_by_key
+            .insert(loc_key(49.166, -123.133), make_full_data());
     }
 
     let backend = TestBackend::new(120, 55);
@@ -2563,10 +2594,8 @@ fn full_tier_exactly_one_blank_between_rain_and_7day_header() {
     let buf = terminal.backend().buffer();
     let area = buf.area;
 
-    let rain_y =
-        find_row_with(buf, "Rain%").expect("'Rain%' bar must appear at Full tier");
-    let forecast_y =
-        find_row_with(buf, "7-day").expect("'7-day' header must appear at Full tier");
+    let rain_y = find_row_with(buf, "Rain%").expect("'Rain%' bar must appear at Full tier");
+    let forecast_y = find_row_with(buf, "7-day").expect("'7-day' header must appear at Full tier");
 
     // Exactly one blank row separates rain% and the 7-day header.
     assert_eq!(

@@ -2031,7 +2031,6 @@ fn age_label(now: chrono::DateTime<Utc>, published: chrono::DateTime<Utc>) -> St
 
 pub const KIND: &str = "news";
 
-
 /// Wizard descriptor. Surfaces a checkbox list of common feeds the user
 /// can toggle, plus the four common scalar toggles. The feed catalogue
 /// here is a curated subset; custom `[[feeds]]` blocks in news.toml

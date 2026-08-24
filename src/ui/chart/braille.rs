@@ -81,7 +81,13 @@ pub fn render_series(points: &[f64], rows: u16, cols: u16, min: f64, max: f64) -
 /// thin line). Useful for utilisation graphs where the area reads as "how
 /// full" at a glance.
 #[allow(clippy::needless_range_loop)]
-pub fn render_series_filled(points: &[f64], rows: u16, cols: u16, min: f64, max: f64) -> Vec<String> {
+pub fn render_series_filled(
+    points: &[f64],
+    rows: u16,
+    cols: u16,
+    min: f64,
+    max: f64,
+) -> Vec<String> {
     let rows = rows as usize;
     let cols = cols as usize;
     if rows == 0 || cols == 0 || points.len() < 2 {
@@ -112,7 +118,13 @@ pub fn render_series_filled(points: &[f64], rows: u16, cols: u16, min: f64, max:
 }
 
 /// Collapse a sub-pixel `bitmap` into `rows` strings of `cols` braille chars.
-fn collapse(bitmap: &[Vec<bool>], rows: usize, cols: usize, sub_rows: usize, sub_cols: usize) -> Vec<String> {
+fn collapse(
+    bitmap: &[Vec<bool>],
+    rows: usize,
+    cols: usize,
+    sub_rows: usize,
+    sub_cols: usize,
+) -> Vec<String> {
     let mut out: Vec<String> = Vec::with_capacity(rows);
     for r in 0..rows {
         let mut row = String::with_capacity(cols);
@@ -188,16 +200,25 @@ mod tests {
         assert_eq!(out.len(), 4);
         // Bottom rows filled.
         assert!(out[3].chars().any(|c| c != ' '), "baseline row filled");
-        assert!(out[2].chars().any(|c| c != ' '), "mid rows filled up to the trace");
+        assert!(
+            out[2].chars().any(|c| c != ' '),
+            "mid rows filled up to the trace"
+        );
         // Top row (above the 50% trace) is blank.
-        assert!(out[0].chars().all(|c| c == ' '), "above the trace stays blank");
+        assert!(
+            out[0].chars().all(|c| c == ' '),
+            "above the trace stays blank"
+        );
     }
 
     #[test]
     fn filled_series_at_max_fills_every_row() {
         let out = render_series_filled(&vec![10.0; 30], 4, 8, 0.0, 10.0);
         for row in &out {
-            assert!(row.chars().any(|c| c != ' '), "max value fills the whole column");
+            assert!(
+                row.chars().any(|c| c != ' '),
+                "max value fills the whole column"
+            );
         }
     }
 }

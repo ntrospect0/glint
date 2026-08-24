@@ -45,8 +45,7 @@ pub fn handle_key(key: KeyEvent, app: &mut WizardApp) -> PageAction {
                 .and_then(|_| config::migrate::remove_flat_originals());
             match result {
                 Ok(_) => {
-                    app.feedback =
-                        Some("Migrated flat config into profiles/default/.".into());
+                    app.feedback = Some("Migrated flat config into profiles/default/.".into());
                     PageAction::EnterManager
                 }
                 Err(err) => {

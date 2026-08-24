@@ -97,11 +97,7 @@ mod tests {
         for f in load().feeds {
             assert!(!f.label.is_empty(), "feed label must not be empty");
             assert!(!f.url.is_empty(), "feed url must not be empty");
-            assert!(
-                seen.insert(f.url.clone()),
-                "duplicate feed url: {}",
-                f.url
-            );
+            assert!(seen.insert(f.url.clone()), "duplicate feed url: {}", f.url);
         }
     }
 }

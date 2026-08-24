@@ -91,7 +91,10 @@ impl CardGrid {
     /// Compute the card grid layout for the current frame.
     pub fn layout(&self) -> CardGridLayout {
         if self.item_count == 0 || self.area.width == 0 || self.area.height == 0 {
-            return CardGridLayout { cells: Vec::new(), max_scroll: 0 };
+            return CardGridLayout {
+                cells: Vec::new(),
+                max_scroll: 0,
+            };
         }
 
         // Resolved card width: cap at max, enforce min (but never wider than
@@ -129,7 +132,9 @@ impl CardGrid {
         // Determine how many items are actually visible.
         let visible_count = if self.pin_home {
             // 1 home + however many non-home fit, capped at item_count.
-            let non_home_visible = capacity.saturating_sub(1).min(self.item_count.saturating_sub(1));
+            let non_home_visible = capacity
+                .saturating_sub(1)
+                .min(self.item_count.saturating_sub(1));
             (1 + non_home_visible).min(self.item_count)
         } else {
             capacity.min(self.item_count.saturating_sub(offset))
@@ -250,10 +255,10 @@ mod tests {
         let l = g.layout();
         assert_eq!(l.max_scroll, 6);
         assert_eq!(l.cells.len(), 4);
-        assert_eq!(l.cells[0].0, 0);       // home pinned
-        assert_eq!(l.cells[1].0, 3);       // offset(2) + 1
-        assert_eq!(l.cells[2].0, 4);       // offset(2) + 2
-        assert_eq!(l.cells[3].0, 5);       // offset(2) + 3
+        assert_eq!(l.cells[0].0, 0); // home pinned
+        assert_eq!(l.cells[1].0, 3); // offset(2) + 1
+        assert_eq!(l.cells[2].0, 4); // offset(2) + 2
+        assert_eq!(l.cells[3].0, 5); // offset(2) + 3
     }
 
     /// Scroll offset is clamped to max_scroll.
@@ -296,7 +301,10 @@ mod tests {
             pin_home: true,
         };
         let l = g.layout();
-        assert_eq!(l.cells[0].1.x, 2, "first card should start at outer_margin=2");
+        assert_eq!(
+            l.cells[0].1.x, 2,
+            "first card should start at outer_margin=2"
+        );
         assert_eq!(l.cells[1].1.x, 2 + 49, "second card at margin + stride");
         assert_eq!(l.cells[2].1.x, 2 + 98);
         assert_eq!(l.cells[3].1.x, 2 + 147);
@@ -394,8 +402,15 @@ mod tests {
         assert_eq!(l.cells[0].1.y, 0);
         // Row 1: 2 cards, narrower group → larger margin.
         assert_eq!(l.cells[4].1.y, 10, "row 1 should start at y=cell_h");
-        assert_eq!(l.cells[4].1.x, 59, "row 1 first card centered for 2-card group");
-        assert_eq!(l.cells[5].1.x, 59 + 41, "row 1 second card at margin + stride");
+        assert_eq!(
+            l.cells[4].1.x, 59,
+            "row 1 first card centered for 2-card group"
+        );
+        assert_eq!(
+            l.cells[5].1.x,
+            59 + 41,
+            "row 1 second card at margin + stride"
+        );
     }
 
     /// Row-y coordinates increment by cell_h.
@@ -607,7 +622,10 @@ mod tests {
         };
         let l = g.layout();
         assert_eq!(l.cells[0].1.x, 18, "row 0 first card at margin=18");
-        assert_eq!(l.cells[4].1.x, 80, "row 1 single card centered at margin=80");
+        assert_eq!(
+            l.cells[4].1.x, 80,
+            "row 1 single card centered at margin=80"
+        );
         assert_eq!(l.cells[4].1.y, 10, "row 1 at y=cell_h");
     }
 }

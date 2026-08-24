@@ -27,8 +27,8 @@ use std::path::Path;
 use anyhow::{Context, Result};
 
 use crate::cache::Cache;
-use crate::credentials;
 use crate::config;
+use crate::credentials;
 use crate::widgets::registry;
 
 use super::descriptor::{WizardDescriptor, WizardField, WizardFieldKind, WizardValue};

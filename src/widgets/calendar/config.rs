@@ -144,7 +144,9 @@ pub struct ProviderEntry {
 impl ProviderEntry {
     /// Token-storage account label — the explicit `account`, or `"default"`.
     pub(super) fn account_label(&self) -> &str {
-        self.account.as_deref().unwrap_or(crate::auth::DEFAULT_ACCOUNT)
+        self.account
+            .as_deref()
+            .unwrap_or(crate::auth::DEFAULT_ACCOUNT)
     }
 
     /// Identity used for the cell title + color keys. The default account
@@ -415,10 +417,7 @@ fn existing_provider_blocks_by_kind(text: &str) -> HashMap<String, Vec<String>> 
         let mut block = String::from("[[providers]]\n");
         block.push_str(&format!("kind = \"{canonical}\"\n"));
         if let Some(account) = entry.get("account").and_then(|v| v.as_str()) {
-            block.push_str(&format!(
-                "account = \"{}\"\n",
-                account.replace('"', "\\\"")
-            ));
+            block.push_str(&format!("account = \"{}\"\n", account.replace('"', "\\\"")));
         }
         if let Some(ids) = entry.get("calendar_ids").and_then(|v| v.as_array()) {
             let items: Vec<String> = ids
@@ -502,7 +501,9 @@ calendar_ids = [\"AAMk-work-cal\"]
             Some("AAMk-work-cal")
         );
         assert_eq!(
-            parsed.get("poll_interval_secs").and_then(|v| v.as_integer()),
+            parsed
+                .get("poll_interval_secs")
+                .and_then(|v| v.as_integer()),
             Some(90)
         );
     }

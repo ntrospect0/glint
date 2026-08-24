@@ -1071,7 +1071,12 @@ fn range_bar_scoped_to_stats_column_not_list_or_graph() {
     // Collect all stats-column text across every body row.
     let mut stats_col_all = String::new();
     for y in body_y..(body_y + body_height) {
-        stats_col_all.push_str(&buffer_row_range(buf, y, stats_col_x, stats_col_x + WIDE_STATS_W));
+        stats_col_all.push_str(&buffer_row_range(
+            buf,
+            y,
+            stats_col_x,
+            stats_col_x + WIDE_STATS_W,
+        ));
     }
     assert!(
         stats_col_all.contains("52w"),
@@ -1085,7 +1090,8 @@ fn range_bar_scoped_to_stats_column_not_list_or_graph() {
     );
 
     // Bar flows from the stats text, so it must NOT be pinned to the bottom row.
-    let bottom_row_text = buffer_row_range(buf, bottom_row, stats_col_x, stats_col_x + WIDE_STATS_W);
+    let bottom_row_text =
+        buffer_row_range(buf, bottom_row, stats_col_x, stats_col_x + WIDE_STATS_W);
     assert!(
         !bottom_row_text.contains("52w"),
         "bar must not be pinned to the stats column's bottom row (row {bottom_row}); \

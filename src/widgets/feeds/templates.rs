@@ -72,10 +72,7 @@ pub struct TemplateFeed {
 /// binary.
 const BUILTIN_TEMPLATES: &[(&str, &str)] = &[
     ("wsj", include_str!("templates/wsj.toml")),
-    (
-        "marketwatch",
-        include_str!("templates/marketwatch.toml"),
-    ),
+    ("marketwatch", include_str!("templates/marketwatch.toml")),
 ];
 
 /// Parse every built-in template. Panics on a malformed embedded TOML

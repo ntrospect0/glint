@@ -53,7 +53,10 @@ pub(crate) fn migrate_to_profiles_at(root: &Path) -> Result<(PathBuf, usize)> {
     }
     let published = root.join("profiles").join(DEFAULT_PROFILE);
     if published.exists() {
-        anyhow::bail!("{} already exists — nothing to migrate", published.display());
+        anyhow::bail!(
+            "{} already exists — nothing to migrate",
+            published.display()
+        );
     }
 
     let staging = root.join("profiles").join(STAGING_DIR);
@@ -164,8 +167,7 @@ fn copy_flat_into(root: &Path, staging: &Path) -> Result<usize> {
 /// Copy `credentials/`, taking everything **except** the global client
 /// registrations (which stay at the root). Keeps 0700 on the new dir.
 fn copy_credentials_into(src: &Path, dst: &Path) -> Result<()> {
-    std::fs::create_dir_all(dst)
-        .with_context(|| format!("failed to create {}", dst.display()))?;
+    std::fs::create_dir_all(dst).with_context(|| format!("failed to create {}", dst.display()))?;
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
@@ -235,9 +237,17 @@ mod tests {
         fs::write(root.join("clock.toml"), "x = 1\n").unwrap();
         fs::write(root.join("colorschemes.toml"), "schemes\n").unwrap(); // GLOBAL
         fs::create_dir_all(root.join("credentials")).unwrap();
-        fs::write(root.join("credentials/google_oauth_token.default.toml"), "tok\n").unwrap();
+        fs::write(
+            root.join("credentials/google_oauth_token.default.toml"),
+            "tok\n",
+        )
+        .unwrap();
         fs::write(root.join("credentials/caldav.toml"), "dav\n").unwrap();
-        fs::write(root.join("credentials/google_oauth_client.toml"), "client\n").unwrap(); // GLOBAL
+        fs::write(
+            root.join("credentials/google_oauth_client.toml"),
+            "client\n",
+        )
+        .unwrap(); // GLOBAL
     }
 
     #[test]
@@ -250,21 +260,31 @@ mod tests {
         // Per-profile files are copied down…
         assert!(published.join("config.toml").exists());
         assert!(published.join("clock.toml").exists());
-        assert!(published.join("credentials/google_oauth_token.default.toml").exists());
+        assert!(published
+            .join("credentials/google_oauth_token.default.toml")
+            .exists());
         assert!(published.join("credentials/caldav.toml").exists());
 
         // …and the flat originals are STILL at the root (non-destructive).
         assert!(root.join("config.toml").exists(), "flat config kept");
         assert!(root.join("clock.toml").exists(), "flat widget kept");
-        assert!(root.join("credentials/caldav.toml").exists(), "flat cred kept");
+        assert!(
+            root.join("credentials/caldav.toml").exists(),
+            "flat cred kept"
+        );
 
         // Globals stay at the root and are NOT copied into the profile.
         assert!(root.join("colorschemes.toml").exists());
         assert!(root.join("credentials/google_oauth_client.toml").exists());
         assert!(!published.join("colorschemes.toml").exists());
-        assert!(!published.join("credentials/google_oauth_client.toml").exists());
+        assert!(!published
+            .join("credentials/google_oauth_client.toml")
+            .exists());
 
-        assert!(!root.join("profiles/.default.partial").exists(), "staging consumed");
+        assert!(
+            !root.join("profiles/.default.partial").exists(),
+            "staging consumed"
+        );
         fs::remove_dir_all(&root).ok();
     }
 

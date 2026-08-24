@@ -95,7 +95,9 @@ fn list_key(key: KeyEvent, app: &mut WizardApp) -> PageAction {
         }
         KeyCode::Char('c') => {
             app.text_buffer.clear();
-            app.manager_mode = Mode::Naming(NameAction::Clone { from: selected(app) });
+            app.manager_mode = Mode::Naming(NameAction::Clone {
+                from: selected(app),
+            });
             PageAction::Stay
         }
         KeyCode::Char('r') => {
@@ -202,7 +204,10 @@ pub fn render(frame: &mut Frame, area: Rect, app: &WizardApp) {
 
     if let Some(msg) = &app.feedback {
         lines.push(Line::from(""));
-        lines.push(Line::from(Span::styled(format!("  {msg}"), style::required())));
+        lines.push(Line::from(Span::styled(
+            format!("  {msg}"),
+            style::required(),
+        )));
     }
 
     let block = Block::default().borders(Borders::ALL).title(" Profiles ");

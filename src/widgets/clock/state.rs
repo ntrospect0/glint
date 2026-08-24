@@ -244,7 +244,10 @@ impl ClockWidget {
             hits.push((*mode, x, x.saturating_add(tab_w), area.y));
             x = x.saturating_add(tab_w);
         }
-        self.state.lock().expect("clock state poisoned").mode_tab_rects = hits;
+        self.state
+            .lock()
+            .expect("clock state poisoned")
+            .mode_tab_rects = hits;
         frame.render_widget(
             Paragraph::new(Line::from(spans)).alignment(Alignment::Center),
             area,

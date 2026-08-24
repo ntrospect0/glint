@@ -1027,21 +1027,20 @@ impl Widget for EmailWidget {
         // The gutter renders a centered `│` with one blank column on each side.
         // Below READ_PANE_MIN_WIDTH the list column is too narrow, so
         // Compact/Standard (and cramped Expanded) leave the read pane off (None).
-        let (list_area, gutter_area, read_area) = if tier >= ViewTier::Expanded
-            && list_area.width >= READ_PANE_MIN_WIDTH
-        {
-            let chunks = Layout::default()
-                .direction(Direction::Horizontal)
-                .constraints([
-                    Constraint::Percentage(50),
-                    Constraint::Length(3),
-                    Constraint::Min(0),
-                ])
-                .split(list_area);
-            (chunks[0], Some(chunks[1]), Some(chunks[2]))
-        } else {
-            (list_area, None, None)
-        };
+        let (list_area, gutter_area, read_area) =
+            if tier >= ViewTier::Expanded && list_area.width >= READ_PANE_MIN_WIDTH {
+                let chunks = Layout::default()
+                    .direction(Direction::Horizontal)
+                    .constraints([
+                        Constraint::Percentage(50),
+                        Constraint::Length(3),
+                        Constraint::Min(0),
+                    ])
+                    .split(list_area);
+                (chunks[0], Some(chunks[1]), Some(chunks[2]))
+            } else {
+                (list_area, None, None)
+            };
 
         // Placeholder when no provider is configured (no token, etc.).
         if !self.provider_ready {
@@ -1297,8 +1296,9 @@ impl Widget for EmailWidget {
                 Some(msg) => {
                     // Header row 1: sender (left-aligned) + date (right-aligned).
                     let date_str = format_received(now_local, msg.received);
-                    let sender_budget =
-                        (rp.width as usize).saturating_sub(date_str.len() + 2).max(1);
+                    let sender_budget = (rp.width as usize)
+                        .saturating_sub(date_str.len() + 2)
+                        .max(1);
                     let sender_display =
                         normalize_sender(&msg.from_name, &msg.from_address, sender_budget);
                     let sender_padded = pad_or_truncate(&sender_display, sender_budget);

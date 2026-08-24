@@ -534,14 +534,28 @@ impl ResourcesWidget {
             .collect();
         frame.render_widget(
             Paragraph::new(plot_lines),
-            Rect { x: plot_x, y: plot_y, width: plot_w, height: plot_h },
+            Rect {
+                x: plot_x,
+                y: plot_y,
+                width: plot_w,
+                height: plot_h,
+            },
         );
 
         // Faint horizontal gridlines behind the fill (painted only on cells the
         // area left blank).
         for gv in [25.0, 50.0, 75.0] {
             draw_reference_line(
-                frame, plot_x, plot_y, plot_h, plot_w, 0.0, 100.0, &rows, gv, '┈',
+                frame,
+                plot_x,
+                plot_y,
+                plot_h,
+                plot_w,
+                0.0,
+                100.0,
+                &rows,
+                gv,
+                '┈',
                 self.theme.text_dim,
             );
         }
@@ -566,14 +580,24 @@ impl ResourcesWidget {
             .collect();
         frame.render_widget(
             Paragraph::new(gutter_lines),
-            Rect { x: inner.x, y: plot_y, width: gutter_w, height: plot_h },
+            Rect {
+                x: inner.x,
+                y: plot_y,
+                width: gutter_w,
+                height: plot_h,
+            },
         );
 
         // x-axis: window span under the plot.
         let x_line = lay_out_x_axis_labels(&["~2m", "now"], plot_w as usize);
         frame.render_widget(
             Paragraph::new(Line::from(Span::styled(x_line, self.theme.text_dim))),
-            Rect { x: plot_x, y: plot_y + plot_h, width: plot_w, height: 1 },
+            Rect {
+                x: plot_x,
+                y: plot_y + plot_h,
+                width: plot_w,
+                height: 1,
+            },
         );
     }
 }
@@ -780,7 +804,10 @@ impl Widget for ResourcesWidget {
         let mut cpu_chart: Option<CpuChart> = None;
         if !snap.cpu_per_core.is_empty() {
             let avg = snap.cpu_per_core.iter().sum::<f32>() / snap.cpu_per_core.len() as f32;
-            let mut cpu_title = format!("   {avg:>5.1}% avg across {} cores", snap.cpu_per_core.len());
+            let mut cpu_title = format!(
+                "   {avg:>5.1}% avg across {} cores",
+                snap.cpu_per_core.len()
+            );
             if tier == ViewTier::Full {
                 if let Some(peak) = snap.cpu_history.iter().cloned().reduce(f32::max) {
                     cpu_title.push_str(&format!("  ·  peak {peak:.0}%"));
@@ -950,7 +977,9 @@ impl Widget for ResourcesWidget {
             //          PID     CPU%  ST  THRD   TIME    RES    VIRT  NAME
             // Fixed prefix width = 6+2+5+2+2+1+4+2+5+2+6+2+6+3 = 48
             const FULL_FIXED_PREFIX: usize = 48;
-            let name_room = (inner.width as usize).saturating_sub(FULL_FIXED_PREFIX).max(6);
+            let name_room = (inner.width as usize)
+                .saturating_sub(FULL_FIXED_PREFIX)
+                .max(6);
             lines.push(Line::from(Span::styled(
                 "  PID   CPU%  ST  THRD   TIME     RES    VIRT   COMMAND",
                 self.theme.text_dim,

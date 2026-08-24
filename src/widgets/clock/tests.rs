@@ -202,11 +202,8 @@ fn world_clock_entries_include_icon_time_and_date() {
         );
         // Month abbreviation
         assert!(
-            [
-                "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov",
-                "Dec"
-            ]
-            .contains(&parts[3]),
+            ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+                .contains(&parts[3]),
             "unexpected month: {:?}",
             parts[3]
         );
@@ -406,13 +403,16 @@ fn many_secondaries() -> Vec<SecondaryTimezone> {
 /// all at once in the Full-tier big-digit grid so max_scroll == 0.
 #[cfg(test)]
 fn few_secondaries() -> Vec<SecondaryTimezone> {
-    [("New York", "America/New_York"), ("London", "Europe/London")]
-        .iter()
-        .map(|(label, tz)| SecondaryTimezone {
-            label: label.to_string(),
-            timezone: tz.to_string(),
-        })
-        .collect()
+    [
+        ("New York", "America/New_York"),
+        ("London", "Europe/London"),
+    ]
+    .iter()
+    .map(|(label, tz)| SecondaryTimezone {
+        label: label.to_string(),
+        timezone: tz.to_string(),
+    })
+    .collect()
 }
 
 /// At Full size with 3 zones (primary + 2 secondaries), the big-digit
@@ -721,9 +721,8 @@ fn clock_full_tier_grid_content_centered_with_breathing_room() {
     // rather than crammed to one side.
     let mid_lo = area.x + area.width / 3;
     let mid_hi = area.x + 2 * area.width / 3;
-    let sep_found = (area.y..area.bottom()).any(|y| {
-        (mid_lo..mid_hi).any(|x| buf[(x, y)].symbol() == "│")
-    });
+    let sep_found =
+        (area.y..area.bottom()).any(|y| (mid_lo..mid_hi).any(|x| buf[(x, y)].symbol() == "│"));
     assert!(
         sep_found,
         "Full-tier grid separator '│' must appear in the middle third of the \
@@ -839,17 +838,13 @@ fn clock_full_tier_two_zones_capped_and_centered_not_stretched() {
     // the widget boundary to locate the leftmost and rightmost card edges.
     let leftmost_corner = (inner_y_start..inner_y_end)
         .flat_map(|y| (inner_x_start..inner_x_end).map(move |x| (x, y)))
-        .filter(|&(x, y)| {
-            matches!(buf[(x, y)].symbol(), "╭" | "╰")
-        })
+        .filter(|&(x, y)| matches!(buf[(x, y)].symbol(), "╭" | "╰"))
         .map(|(x, _)| x)
         .min();
 
     let rightmost_corner = (inner_y_start..inner_y_end)
         .flat_map(|y| (inner_x_start..inner_x_end).map(move |x| (x, y)))
-        .filter(|&(x, y)| {
-            matches!(buf[(x, y)].symbol(), "╮" | "╯")
-        })
+        .filter(|&(x, y)| matches!(buf[(x, y)].symbol(), "╮" | "╯"))
         .map(|(x, _)| x)
         .max();
 
@@ -861,14 +856,16 @@ fn clock_full_tier_two_zones_capped_and_centered_not_stretched() {
         assert!(
             lx > area.x + 10,
             "leftmost card corner must be inset from the left edge (centered group); \
-             found corner at x={lx}, area.x={}", area.x
+             found corner at x={lx}, area.x={}",
+            area.x
         );
     }
     if let Some(rx) = rightmost_corner {
         assert!(
             rx < area.right().saturating_sub(10),
             "rightmost card corner must be inset from the right edge (centered group, \
-             not stretched); found corner at x={rx}, area.right()={}", area.right()
+             not stretched); found corner at x={rx}, area.right()={}",
+            area.right()
         );
     }
 
@@ -1295,7 +1292,10 @@ fn clock_full_tier_card_width_capped_at_40() {
             }
         }
     }
-    assert!(card_found, "at least one card border row (╭…╮) must be present inside the widget");
+    assert!(
+        card_found,
+        "at least one card border row (╭…╮) must be present inside the widget"
+    );
 }
 
 /// With few zones in a wide pane (200 cols), cards stay at 40 wide and
@@ -1354,7 +1354,8 @@ fn clock_full_tier_wide_pane_few_zones_has_outer_margin() {
         assert!(
             lx > area.x + 20,
             "card must be centered with outer margin; leftmost '╭' at x={lx} \
-             is too close to the left edge (area.x={})", area.x
+             is too close to the left edge (area.x={})",
+            area.x
         );
     } else {
         panic!("no card corner '╭' found inside the widget — card was not rendered");
@@ -1371,7 +1372,8 @@ fn clock_full_tier_wide_pane_few_zones_has_outer_margin() {
         assert!(
             rx < area.right().saturating_sub(20),
             "card must be centered with right outer margin; rightmost '╮' at x={rx} \
-             is too close to the right edge (area.right()={})", area.right()
+             is too close to the right edge (area.right()={})",
+            area.right()
         );
     }
 }
