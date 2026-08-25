@@ -91,8 +91,7 @@ fn shortcut_preferences_use_user_override() {
         shortcuts: vec!['x', 'y', 'u'],
         ..ResourcesConfig::default()
     };
-    let w =
-        ResourcesWidget::with_config("main".into(), cfg, Arc::new(Theme::builtin_defaults()));
+    let w = ResourcesWidget::with_config("main".into(), cfg, Arc::new(Theme::builtin_defaults()));
     assert_eq!(w.shortcut_preferences(), &['x', 'y', 'u']);
 }
 
@@ -163,8 +162,7 @@ fn render_at(widget: &ResourcesWidget, w: u16, h: u16) -> String {
 
 /// Precondition helper: assert `w × h` maps to the expected `ViewTier`.
 fn assert_tier(w: u16, h: u16, expected: crate::widgets::ViewTier) {
-    let actual =
-        crate::widgets::ViewTier::from_rect(ratatui::layout::Rect::new(0, 0, w, h));
+    let actual = crate::widgets::ViewTier::from_rect(ratatui::layout::Rect::new(0, 0, w, h));
     assert_eq!(
         actual, expected,
         "expected {expected:?} at {w}×{h} but got {actual:?}"
@@ -326,7 +324,10 @@ fn full_tier_empty_sparkline_history_does_not_panic() {
 
     // Should not panic — the sparkline block is skipped for < 2 samples.
     let text = render_at(&widget, w, h);
-    assert!(!text.is_empty(), "render must produce output even with no sparkline history");
+    assert!(
+        !text.is_empty(),
+        "render must produce output even with no sparkline history"
+    );
 }
 
 // ---------------------------------------------------------------------------
@@ -538,4 +539,3 @@ fn cpu_gradient_maps_load_to_earthy_anchors() {
         panic!("expected Rgb");
     }
 }
-

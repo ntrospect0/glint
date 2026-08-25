@@ -277,7 +277,9 @@ impl YahooFinanceProvider {
         let intraday_timestamps: Vec<i64> = paired.iter().map(|(ts, _)| *ts).collect();
 
         let (regular_session_start_ts, regular_session_end_ts) = match (
-            meta.current_trading_period.as_ref().and_then(|p| p.regular.as_ref()),
+            meta.current_trading_period
+                .as_ref()
+                .and_then(|p| p.regular.as_ref()),
             matches!(period, Period::Day),
         ) {
             // Session bounds are only meaningful for 1D — they describe

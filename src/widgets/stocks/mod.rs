@@ -253,8 +253,7 @@ impl StocksState {
         // re-using it avoids the borrow-checker awkwardness of
         // returning `Option<&_>` from a method that's overwhelmingly
         // used as "iterate / look up by symbol."
-        static EMPTY: std::sync::OnceLock<HashMap<String, QuoteState>> =
-            std::sync::OnceLock::new();
+        static EMPTY: std::sync::OnceLock<HashMap<String, QuoteState>> = std::sync::OnceLock::new();
         self.quotes_by_period
             .get(&period)
             .unwrap_or_else(|| EMPTY.get_or_init(HashMap::new))
@@ -393,7 +392,9 @@ impl StocksWidget {
         // disk on first switch (see `set_period`).
         let mut initial_state = StocksState::default();
         initial_state.poll = crate::polling::PollTracker::new(poll_interval);
-        if let Some(entry) = cache.load::<HashMap<String, StockQuote>>(&quotes_cache_key(CACHE_KEY_QUOTES_PREFIX, period)) {
+        if let Some(entry) = cache
+            .load::<HashMap<String, StockQuote>>(&quotes_cache_key(CACHE_KEY_QUOTES_PREFIX, period))
+        {
             initial_state.poll.seed_from_cache_age(entry.age());
             initial_state.quotes_by_period.insert(
                 period,
@@ -429,15 +430,8 @@ impl StocksWidget {
         // persisted casing either way.
         if let Some(sym) = persisted_symbol {
             let symbols = widget.all_symbols();
-            if let Some(idx) = symbols
-                .iter()
-                .position(|s| s.eq_ignore_ascii_case(&sym))
-            {
-                widget
-                    .state
-                    .lock()
-                    .expect("stocks state poisoned")
-                    .selected = idx;
+            if let Some(idx) = symbols.iter().position(|s| s.eq_ignore_ascii_case(&sym)) {
+                widget.state.lock().expect("stocks state poisoned").selected = idx;
             }
         }
         widget
@@ -543,7 +537,8 @@ impl StocksWidget {
         } else {
             self.config.poll_interval_secs.max(15)
         };
-        st.poll.set_interval(Duration::from_secs(active_interval_secs));
+        st.poll
+            .set_interval(Duration::from_secs(active_interval_secs));
         if !st.poll.is_due() {
             return false;
         }
@@ -641,7 +636,10 @@ impl StocksWidget {
             st.dirty = true;
             drop(st);
             if !snapshot.is_empty() {
-                if let Err(err) = cache.store(&quotes_cache_key(CACHE_KEY_QUOTES_PREFIX, period), &snapshot) {
+                if let Err(err) = cache.store(
+                    &quotes_cache_key(CACHE_KEY_QUOTES_PREFIX, period),
+                    &snapshot,
+                ) {
                     tracing::warn!(error = %err, "stocks cache store failed");
                 }
             }
@@ -1028,10 +1026,7 @@ impl StocksWidget {
     /// `QuoteState::Ready` carries `Arc<StockQuote>`, so the
     /// HashMap clone is O(N) atomic-increments, not O(N) deep
     /// StockQuote copies.
-    fn record_focus_and_snapshot_quotes(
-        &self,
-        focused: bool,
-    ) -> HashMap<String, QuoteState> {
+    fn record_focus_and_snapshot_quotes(&self, focused: bool) -> HashMap<String, QuoteState> {
         let mut st = self.state.lock().expect("stocks state poisoned");
         st.last_focused_at = focused.then(Instant::now);
         st.quotes(self.period).clone()
@@ -1353,10 +1348,8 @@ impl Widget for StocksWidget {
         // summary strip. The existing stats panel (which fires when
         // `with_stats` is true) already renders fundamentals for wider cells.
         const FUND_STRIP_H: u16 = 2;
-        let show_fund_strip = tier >= ViewTier::Expanded
-            && is_wide
-            && !with_stats
-            && body.height > FUND_STRIP_H + 4;
+        let show_fund_strip =
+            tier >= ViewTier::Expanded && is_wide && !with_stats && body.height > FUND_STRIP_H + 4;
         let fund_strip_area = if show_fund_strip {
             Some(Rect {
                 y: body.y + body.height - FUND_STRIP_H,
@@ -1976,13 +1969,14 @@ fn render_graph_panel(
     } else {
         None
     };
-    let (intraday_render, timestamps_render): (&[f64], &[i64]) = if let Some((vs, ts, _)) = &filtered {
-        (vs.as_slice(), ts.as_slice())
-    } else if let Some((vs, ts)) = &week_filtered {
-        (vs.as_slice(), ts.as_slice())
-    } else {
-        (q.intraday.as_slice(), q.intraday_timestamps.as_slice())
-    };
+    let (intraday_render, timestamps_render): (&[f64], &[i64]) =
+        if let Some((vs, ts, _)) = &filtered {
+            (vs.as_slice(), ts.as_slice())
+        } else if let Some((vs, ts)) = &week_filtered {
+            (vs.as_slice(), ts.as_slice())
+        } else {
+            (q.intraday.as_slice(), q.intraday_timestamps.as_slice())
+        };
     if intraday_render.is_empty() {
         return;
     }
@@ -2187,9 +2181,7 @@ fn render_graph_panel(
     // vertical guides so the labels line up directly under their guides.
     let line = if matches!(period, Period::Day) || annotations.is_empty() {
         let labels: Vec<String> = match period {
-            Period::Day => {
-                str_labels(&["9:30", "10:45", "12:00", "13:15", "14:30", "15:45"])
-            }
+            Period::Day => str_labels(&["9:30", "10:45", "12:00", "13:15", "14:30", "15:45"]),
             Period::Week => str_labels(&["Mon", "Tue", "Wed", "Thu", "Fri"]),
             Period::Month => str_labels(&["wk1", "wk2", "wk3", "wk4"]),
             Period::SixMonth => str_labels(&["1mo", "2mo", "3mo", "4mo", "5mo", "6mo"]),
@@ -2222,7 +2214,10 @@ fn render_graph_panel(
                     ann.bar_index as f64 / (n - 1) as f64
                 };
                 let col = (frac * (trace_w as f64 - 1.0)).round() as usize;
-                (col.min(trace_w.saturating_sub(1) as usize), ann.label.as_str())
+                (
+                    col.min(trace_w.saturating_sub(1) as usize),
+                    ann.label.as_str(),
+                )
             })
             .collect();
         lay_out_x_axis_labels_at_cols(&cols, plot_w as usize)
@@ -2232,7 +2227,6 @@ fn render_graph_panel(
         xaxis_rect,
     );
 }
-
 
 /// Returns (change_abs, change_pct) for the given period. 1D uses the
 /// previous-close convention (standard ticker change); longer windows use
@@ -2324,8 +2318,11 @@ fn pick_week_chart_bars(q: &StockQuote) -> Option<(Vec<f64>, Vec<i64>)> {
         return None;
     }
     let to_local_date = |ts: i64| -> Option<i32> {
-        chrono::DateTime::<chrono::Utc>::from_timestamp(ts, 0)
-            .map(|dt| dt.with_timezone(&chrono::Local).date_naive().num_days_from_ce())
+        chrono::DateTime::<chrono::Utc>::from_timestamp(ts, 0).map(|dt| {
+            dt.with_timezone(&chrono::Local)
+                .date_naive()
+                .num_days_from_ce()
+        })
     };
     // Walk the bars in order, collecting unique local dates as we go.
     let mut unique_dates: Vec<i32> = Vec::new();
@@ -2471,10 +2468,7 @@ fn extended_hours_from_meta(q: &StockQuote) -> Option<(&'static str, f64, f64)> 
         (Some(c), Some(p)) => Some((c, p)),
         _ => None,
     };
-    let prefer_pre = matches!(
-        q.market_state.as_deref(),
-        Some("PRE") | Some("PREPRE")
-    );
+    let prefer_pre = matches!(q.market_state.as_deref(), Some("PRE") | Some("PREPRE"));
     let (label, chg, pct) = if prefer_pre {
         let (c, p) = pre.or(post)?;
         if pre.is_some() {
@@ -2588,7 +2582,6 @@ fn render_period_toggle_bar(frame: &mut Frame, area: Rect, active: Period, theme
     }
     frame.render_widget(Paragraph::new(Line::from(spans)), area);
 }
-
 
 #[allow(clippy::too_many_arguments)] // 10 args, all distinct render inputs — no obvious bundle.
 fn render_list_panel(

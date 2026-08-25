@@ -10,6 +10,8 @@ pub mod calendar;
 pub mod clock;
 #[cfg(feature = "widget-email")]
 pub mod email;
+#[cfg(feature = "widget-feeds")]
+pub mod feeds;
 #[cfg(feature = "widget-forex")]
 pub mod forex;
 #[cfg(feature = "widget-gallery")]
@@ -26,8 +28,6 @@ pub mod stack;
 pub mod stocks;
 #[cfg(feature = "widget-weather")]
 pub mod weather;
-#[cfg(feature = "widget-feeds")]
-pub mod feeds;
 
 use std::{collections::HashMap, sync::Arc};
 

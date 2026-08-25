@@ -1101,7 +1101,10 @@ impl FeedsWidget {
             // still scroll headlines. Mouse-collapse via `e` puts
             // them back in flat-list mode anyway.
             self.render_list(frame, area);
-            self.state.lock().expect("feeds state poisoned").expanded_rect = None;
+            self.state
+                .lock()
+                .expect("feeds state poisoned")
+                .expanded_rect = None;
             return;
         }
 
@@ -1131,7 +1134,10 @@ impl FeedsWidget {
         self.render_list(frame, rows[0]);
         self.render_horizontal_separator(frame, rows[1]);
         self.render_expanded(frame, rows[2], allow_image);
-        self.state.lock().expect("feeds state poisoned").expanded_rect = Some(rows[2]);
+        self.state
+            .lock()
+            .expect("feeds state poisoned")
+            .expanded_rect = Some(rows[2]);
     }
 
     /// Three-row separator: blank · `─` line · blank. The line uses
@@ -1296,10 +1302,7 @@ impl FeedsWidget {
         match summary_state {
             None => {
                 if let Some(s) = article.summary.as_ref() {
-                    lines.push(Line::from(Span::styled(
-                        s.clone(),
-                        self.theme.text_plain,
-                    )));
+                    lines.push(Line::from(Span::styled(s.clone(), self.theme.text_plain)));
                 }
                 // The s / Ctrl+S / e instructions live in the
                 // widget footer already, no need to repeat them in
@@ -1473,10 +1476,7 @@ impl Widget for FeedsWidget {
         // "loading…" placeholder would keep blitting forever after
         // an image actually landed. Cheap atomic swap per tick.
         if self.images.take_pending_change() {
-            self.state
-                .lock()
-                .expect("feeds state poisoned")
-                .dirty = true;
+            self.state.lock().expect("feeds state poisoned").dirty = true;
         }
         // Atomic-gated status drain — skips the state lock on idle
         // ticks. See the same pattern on stocks / forex / calendar.
@@ -1593,7 +1593,10 @@ impl Widget for FeedsWidget {
                 // cols[1] is the gap — intentionally left blank.
                 self.render_expanded(frame, cols[2], true);
                 // Cache the expanded-pane rect for mouse hit-tests.
-                self.state.lock().expect("feeds state poisoned").expanded_rect = Some(cols[2]);
+                self.state
+                    .lock()
+                    .expect("feeds state poisoned")
+                    .expanded_rect = Some(cols[2]);
             }
         } else {
             // Not expanded: carve off a small right-aligned column
@@ -1627,7 +1630,10 @@ impl Widget for FeedsWidget {
                 // legible.
                 self.render_list(frame, body_rows[2]);
             }
-            self.state.lock().expect("feeds state poisoned").expanded_rect = None;
+            self.state
+                .lock()
+                .expect("feeds state poisoned")
+                .expanded_rect = None;
         }
 
         // Footer
@@ -2334,15 +2340,10 @@ fn render_feeds_toml(
         let non_defaults: Vec<&templates::TemplateFeed> =
             t.feeds.iter().filter(|f| !f.default).collect();
         if !non_defaults.is_empty() {
-            out.push_str(
-                "# Additional topics available — uncomment to enable.\n",
-            );
+            out.push_str("# Additional topics available — uncomment to enable.\n");
             for f in non_defaults {
                 out.push_str("# [[feeds]]\n");
-                out.push_str(&format!(
-                    "# topic = {}\n",
-                    toml_string_literal(&f.topic)
-                ));
+                out.push_str(&format!("# topic = {}\n", toml_string_literal(&f.topic)));
                 out.push_str(&format!("# url = {}\n", toml_string_literal(&f.url)));
                 out.push('\n');
             }

@@ -4,6 +4,8 @@
 use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Mutex};
 
+use crate::theme::Theme;
+use crate::ui::{apply_title_row, MetadataEmphasis};
 use anyhow::{Context, Result};
 use async_trait::async_trait;
 use chrono_tz::Tz;
@@ -14,8 +16,6 @@ use ratatui::{
     widgets::{Block, BorderType, Borders},
     Frame,
 };
-use crate::theme::Theme;
-use crate::ui::{apply_title_row, MetadataEmphasis};
 
 use super::{AppContext, EventResult, FocusRequest, Widget};
 
@@ -286,13 +286,7 @@ impl Widget for ClockWidget {
         // with the digit color flip. Off-half ticks paint the resting
         // focused-border style, so the rim visibly *pulses* rather
         // than staying static while the body alone flashes.
-        let alarm_on = match self
-            .state
-            .lock()
-            .expect("clock state poisoned")
-            .timer
-            .phase
-        {
+        let alarm_on = match self.state.lock().expect("clock state poisoned").timer.phase {
             TimerPhase::Fired { fired_at } => Some(alarm_flash_on(fired_at)),
             _ => None,
         };

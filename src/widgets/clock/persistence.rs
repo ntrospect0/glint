@@ -158,17 +158,13 @@ impl ClockWidget {
         }
 
         // Stopwatch — accumulated always, started_at iff running.
-        entry.stopwatch_accumulated_ms = if st.stopwatch.accumulated == Duration::ZERO
-            && st.stopwatch.started_at.is_none()
-        {
-            None
-        } else {
-            Some(st.stopwatch.accumulated.as_millis() as u64)
-        };
-        entry.stopwatch_started_at_unix_ms = st
-            .stopwatch
-            .started_at
-            .map(systemtime_to_unix_ms);
+        entry.stopwatch_accumulated_ms =
+            if st.stopwatch.accumulated == Duration::ZERO && st.stopwatch.started_at.is_none() {
+                None
+            } else {
+                Some(st.stopwatch.accumulated.as_millis() as u64)
+            };
+        entry.stopwatch_started_at_unix_ms = st.stopwatch.started_at.map(systemtime_to_unix_ms);
 
         // Persist the recorded laps so they survive a restart for
         // the duration of this stopwatch session (i.e. until the
@@ -258,8 +254,10 @@ impl ClockWidget {
         // Strip the existing entries and append the fresh list. The
         // merge helper preserves comments + sibling scalars so users
         // who hand-edited the file keep their notes.
-        let mut updated =
-            crate::wizard::toml_merge::strip_array_of_tables_blocks(&original, "secondary_timezones");
+        let mut updated = crate::wizard::toml_merge::strip_array_of_tables_blocks(
+            &original,
+            "secondary_timezones",
+        );
         if !updated.is_empty() && !updated.ends_with('\n') {
             updated.push('\n');
         }

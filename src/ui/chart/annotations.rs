@@ -109,16 +109,18 @@ pub fn period_annotations(period: Period, timestamps: &[i64]) -> Vec<PeriodAnnot
         Period::Week => annotate_when_changes(
             &local,
             |dt| dt.date_naive().ordinal0() as i32,
-            |dt| match dt.weekday() {
-                Weekday::Mon => "Mon",
-                Weekday::Tue => "Tue",
-                Weekday::Wed => "Wed",
-                Weekday::Thu => "Thu",
-                Weekday::Fri => "Fri",
-                Weekday::Sat => "Sat",
-                Weekday::Sun => "Sun",
-            }
-            .to_string(),
+            |dt| {
+                match dt.weekday() {
+                    Weekday::Mon => "Mon",
+                    Weekday::Tue => "Tue",
+                    Weekday::Wed => "Wed",
+                    Weekday::Thu => "Thu",
+                    Weekday::Fri => "Fri",
+                    Weekday::Sat => "Sat",
+                    Weekday::Sun => "Sun",
+                }
+                .to_string()
+            },
         ),
         Period::Month => annotate_when_changes(
             &local,
@@ -142,17 +144,9 @@ pub fn period_annotations(period: Period, timestamps: &[i64]) -> Vec<PeriodAnnot
         }
         Period::TenYear => {
             // Year-changes filtered to even years (every-other-year guides).
-            let mut anns = annotate_when_changes(
-                &local,
-                |dt| dt.year(),
-                |dt| format!("{}", dt.year()),
-            );
-            anns.retain(|ann| {
-                ann.label
-                    .parse::<i32>()
-                    .map(|y| y % 2 == 0)
-                    .unwrap_or(true)
-            });
+            let mut anns =
+                annotate_when_changes(&local, |dt| dt.year(), |dt| format!("{}", dt.year()));
+            anns.retain(|ann| ann.label.parse::<i32>().map(|y| y % 2 == 0).unwrap_or(true));
             anns
         }
     };
@@ -262,15 +256,20 @@ mod tests {
     #[test]
     fn rolling_year_month_labels_emits_seven_2month_steps() {
         // May → Mar 12 months back stepped by 2.
-        let labels = rolling_year_month_labels(
-            chrono::NaiveDate::from_ymd_opt(2026, 5, 23).unwrap()
+        let labels =
+            rolling_year_month_labels(chrono::NaiveDate::from_ymd_opt(2026, 5, 23).unwrap());
+        assert_eq!(
+            labels,
+            vec!["May", "Jul", "Sep", "Nov", "Jan", "Mar", "May"]
         );
-        assert_eq!(labels, vec!["May", "Jul", "Sep", "Nov", "Jan", "Mar", "May"]);
     }
 
     #[test]
     fn str_labels_clones_into_owned_strings() {
         let owned = str_labels(&["a", "b", "c"]);
-        assert_eq!(owned, vec!["a".to_string(), "b".to_string(), "c".to_string()]);
+        assert_eq!(
+            owned,
+            vec!["a".to_string(), "b".to_string(), "c".to_string()]
+        );
     }
 }

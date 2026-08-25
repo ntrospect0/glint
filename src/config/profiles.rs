@@ -231,7 +231,10 @@ mod tests {
 
         assert!(dest.join("config.toml").exists(), "config copied");
         assert!(dest.join("calendar.toml").exists(), "widget config copied");
-        assert!(dest.join("notes/scratch/1.md").exists(), "notes copied recursively");
+        assert!(
+            dest.join("notes/scratch/1.md").exists(),
+            "notes copied recursively"
+        );
         assert!(dest.join("credentials").is_dir(), "empty creds dir created");
         assert!(
             !dest.join("credentials/token.toml").exists(),

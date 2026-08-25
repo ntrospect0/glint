@@ -1850,7 +1850,10 @@ mod tests {
         app.state
             .widget_set("feeds", "source", WizardValue::Choice("marketwatch".into()));
         apply_instance_from_field(&mut app, 0, Some(0), "feeds", source, "feeds");
-        assert_eq!(app.state.assignments[0].stack_children[0].instance, "marketwatch");
+        assert_eq!(
+            app.state.assignments[0].stack_children[0].instance,
+            "marketwatch"
+        );
         assert!(app.state.widget_values.contains_key("feeds@marketwatch"));
         assert!(!app.state.widget_values.contains_key("feeds"));
 

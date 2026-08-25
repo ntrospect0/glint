@@ -76,21 +76,47 @@ mod tests {
         let value_style = Style::default().fg(Color::White);
         let bar_style = Style::default().fg(Color::LightCyan);
 
-        let line = range_bar_line(50, 0.8800, 1.0500, 0.9237, label_style, value_style, bar_style);
+        let line = range_bar_line(
+            50,
+            0.8800,
+            1.0500,
+            0.9237,
+            label_style,
+            value_style,
+            bar_style,
+        );
 
         let spans = &line.spans;
         assert_eq!(spans.len(), 4, "expected 4 spans: label, low, bar, high");
-        assert!(spans[0].content.starts_with("52w"), "span 0 must be the label");
-        assert_eq!(spans[0].style, label_style, "label span must carry label_style");
-        assert!(spans[1].content.contains("0.8800"), "span 1 must hold the low value");
-        assert_eq!(spans[1].style, value_style, "low value span must carry value_style");
+        assert!(
+            spans[0].content.starts_with("52w"),
+            "span 0 must be the label"
+        );
+        assert_eq!(
+            spans[0].style, label_style,
+            "label span must carry label_style"
+        );
+        assert!(
+            spans[1].content.contains("0.8800"),
+            "span 1 must hold the low value"
+        );
+        assert_eq!(
+            spans[1].style, value_style,
+            "low value span must carry value_style"
+        );
         assert!(
             spans[2].content.contains('●'),
             "span 2 (bar) must contain the marker ●"
         );
         assert_eq!(spans[2].style, bar_style, "bar span must carry bar_style");
-        assert!(spans[3].content.contains("1.0500"), "span 3 must hold the high value");
-        assert_eq!(spans[3].style, value_style, "high value span must carry value_style");
+        assert!(
+            spans[3].content.contains("1.0500"),
+            "span 3 must hold the high value"
+        );
+        assert_eq!(
+            spans[3].style, value_style,
+            "high value span must carry value_style"
+        );
     }
 
     #[test]
@@ -120,6 +146,9 @@ mod tests {
         // Marker at position 0 of the interior → first char after '├' is '●'.
         let interior: Vec<char> = bar_span.content.chars().collect();
         // interior[0] = ' ', interior[1] = '├', interior[2] = first bar char
-        assert_eq!(interior[2], '●', "marker must be at the left end when current == low");
+        assert_eq!(
+            interior[2], '●',
+            "marker must be at the left end when current == low"
+        );
     }
 }

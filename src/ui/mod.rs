@@ -855,10 +855,7 @@ mod tests {
             fn kind(&self) -> &str {
                 "stub"
             }
-            async fn update(
-                &mut self,
-                _ctx: &crate::widgets::AppContext,
-            ) -> anyhow::Result<()> {
+            async fn update(&mut self, _ctx: &crate::widgets::AppContext) -> anyhow::Result<()> {
                 Ok(())
             }
             fn render(&self, _frame: &mut Frame, _area: Rect, _focused: bool) {}
@@ -868,20 +865,13 @@ mod tests {
             ) -> crate::widgets::EventResult {
                 crate::widgets::EventResult::Ignored
             }
-            fn handle_command(
-                &mut self,
-                _cmd: &str,
-                _args: &[&str],
-            ) -> anyhow::Result<bool> {
+            fn handle_command(&mut self, _cmd: &str, _args: &[&str]) -> anyhow::Result<bool> {
                 Ok(false)
             }
             fn config(&self) -> serde_json::Value {
                 serde_json::Value::Null
             }
-            fn apply_config(
-                &mut self,
-                _v: serde_json::Value,
-            ) -> anyhow::Result<()> {
+            fn apply_config(&mut self, _v: serde_json::Value) -> anyhow::Result<()> {
                 Ok(())
             }
         }
@@ -967,9 +957,7 @@ mod tests {
         let center_x = zoom_rect.x + zoom_rect.width / 2;
         let center_y = zoom_rect.y + zoom_rect.height / 2;
         assert!(
-            !buf[(center_x, center_y)]
-                .modifier
-                .contains(Modifier::DIM),
+            !buf[(center_x, center_y)].modifier.contains(Modifier::DIM),
             "cells inside zoom_rect must not carry DIM after the Clear in step [5]"
         );
     }
@@ -981,7 +969,12 @@ mod tests {
         // 100×40 area, uniform 10% margin.
         // left=right=10, top=bottom=4
         let area = Rect::new(0, 0, 100, 40);
-        let m = ZoomMargin { top: 10, right: 10, bottom: 10, left: 10 };
+        let m = ZoomMargin {
+            top: 10,
+            right: 10,
+            bottom: 10,
+            left: 10,
+        };
         let r = zoom_rect_with_margins(area, m);
         assert_eq!(r.x, 10, "left margin");
         assert_eq!(r.y, 4, "top margin");
@@ -995,7 +988,12 @@ mod tests {
         use crate::config::ZoomMargin;
         // 200×100 area: top=5%, right=10%, bottom=15%, left=20%
         let area = Rect::new(0, 0, 200, 100);
-        let m = ZoomMargin { top: 5, right: 10, bottom: 15, left: 20 };
+        let m = ZoomMargin {
+            top: 5,
+            right: 10,
+            bottom: 15,
+            left: 20,
+        };
         let r = zoom_rect_with_margins(area, m);
         // left  = 200 * 20 / 100 = 40  →  x = 40
         // right = 200 * 10 / 100 = 20  →  width = 200 - 40 - 20 = 140
@@ -1013,7 +1011,12 @@ mod tests {
         use crate::config::ZoomMargin;
         // Tiny terminal; even with large margins the rect must be at least 1×1.
         let area = Rect::new(0, 0, 4, 3);
-        let m = ZoomMargin { top: 45, right: 45, bottom: 45, left: 45 };
+        let m = ZoomMargin {
+            top: 45,
+            right: 45,
+            bottom: 45,
+            left: 45,
+        };
         let r = zoom_rect_with_margins(area, m);
         assert!(r.width >= 1, "width must be at least 1");
         assert!(r.height >= 1, "height must be at least 1");
@@ -1073,10 +1076,7 @@ mod tests {
             fn kind(&self) -> &str {
                 "stub"
             }
-            async fn update(
-                &mut self,
-                _ctx: &crate::widgets::AppContext,
-            ) -> anyhow::Result<()> {
+            async fn update(&mut self, _ctx: &crate::widgets::AppContext) -> anyhow::Result<()> {
                 Ok(())
             }
             fn render(&self, frame: &mut Frame, area: Rect, _focused: bool) {
@@ -1095,11 +1095,7 @@ mod tests {
             ) -> crate::widgets::EventResult {
                 crate::widgets::EventResult::Ignored
             }
-            fn handle_command(
-                &mut self,
-                _cmd: &str,
-                _args: &[&str],
-            ) -> anyhow::Result<bool> {
+            fn handle_command(&mut self, _cmd: &str, _args: &[&str]) -> anyhow::Result<bool> {
                 Ok(false)
             }
             fn config(&self) -> serde_json::Value {
@@ -1136,10 +1132,19 @@ mod tests {
 
         let theme = Arc::new(crate::theme::Theme::builtin_defaults());
         let mut manager = crate::widgets::WidgetManager::new();
-        manager.register_boxed(Box::new(FillWidget { id: "bkdp".into(), ch: 'B' }));
-        manager.register_boxed(Box::new(FillWidget { id: "tgt".into(), ch: 'T' }));
+        manager.register_boxed(Box::new(FillWidget {
+            id: "bkdp".into(),
+            ch: 'B',
+        }));
+        manager.register_boxed(Box::new(FillWidget {
+            id: "tgt".into(),
+            ch: 'T',
+        }));
 
-        let zoom = ZoomTarget { parent_id: "tgt".into(), child_id: None };
+        let zoom = ZoomTarget {
+            parent_id: "tgt".into(),
+            child_id: None,
+        };
         let help_scroll_max = StdCell::new(0u16);
         let state = RenderState {
             layout: &layout,
@@ -1265,10 +1270,7 @@ mod tests {
             fn kind(&self) -> &str {
                 "stub"
             }
-            async fn update(
-                &mut self,
-                _ctx: &crate::widgets::AppContext,
-            ) -> anyhow::Result<()> {
+            async fn update(&mut self, _ctx: &crate::widgets::AppContext) -> anyhow::Result<()> {
                 Ok(())
             }
             fn render(&self, _frame: &mut Frame, _area: Rect, _focused: bool) {}
@@ -1278,11 +1280,7 @@ mod tests {
             ) -> crate::widgets::EventResult {
                 crate::widgets::EventResult::Ignored
             }
-            fn handle_command(
-                &mut self,
-                _cmd: &str,
-                _args: &[&str],
-            ) -> anyhow::Result<bool> {
+            fn handle_command(&mut self, _cmd: &str, _args: &[&str]) -> anyhow::Result<bool> {
                 Ok(false)
             }
             fn config(&self) -> serde_json::Value {
@@ -1310,7 +1308,10 @@ mod tests {
         let mut manager = crate::widgets::WidgetManager::new();
         manager.register_boxed(Box::new(NoopWidget { id: "w".into() }));
 
-        let zoom = ZoomTarget { parent_id: "w".into(), child_id: None };
+        let zoom = ZoomTarget {
+            parent_id: "w".into(),
+            child_id: None,
+        };
         let help_scroll_max = StdCell::new(0u16);
         let state = RenderState {
             layout: &layout,
@@ -1360,7 +1361,10 @@ mod tests {
 
         // Cache must now reflect the current zoom target (updated at end of partial path).
         assert_eq!(
-            cache.last_zoom_target.as_ref().map(|z| z.parent_id.as_str()),
+            cache
+                .last_zoom_target
+                .as_ref()
+                .map(|z| z.parent_id.as_str()),
             Some("w"),
             "cache.last_zoom_target must be updated on the partial path"
         );
@@ -1429,7 +1433,11 @@ pub(crate) fn zoom_rect_with_margins(area: Rect, m: ZoomMargin) -> Rect {
     let x = area.x.saturating_add(left);
     let y = area.y.saturating_add(top);
     let width = area.width.saturating_sub(left).saturating_sub(right).max(1);
-    let height = area.height.saturating_sub(top).saturating_sub(bottom).max(1);
+    let height = area
+        .height
+        .saturating_sub(top)
+        .saturating_sub(bottom)
+        .max(1);
 
     Rect::new(x, y, width, height)
 }
@@ -1553,10 +1561,7 @@ pub fn render_partial(
     // the cached pixels, so render everything and rebuild the cache
     // from this draw.
     let help_toggled = state.show_help != cache.last_show_help;
-    let area_changed = cache
-        .last_drawn
-        .as_ref()
-        .map_or(true, |b| b.area != area);
+    let area_changed = cache.last_drawn.as_ref().map_or(true, |b| b.area != area);
     // Zoom: force a full repaint on zoom edges only (entry, exit, retarget).
     // Steady-state while zoomed uses the partial path — the cached buffer
     // already carries the composited dim + placeholder + frame from the edge
@@ -1977,12 +1982,7 @@ fn build_help_sections(
 ///      bypasses the stack's `render` and its tab-strip overlay (CEO Q1).
 ///    - If either lookup returns `None` (live-reload race), return early;
 ///      `apply_config_change`'s guard clears `zoom_target` on the next tick.
-fn render_zoom_overlay(
-    frame: &mut Frame,
-    state: &RenderState,
-    main_area: Rect,
-    zoom: &ZoomTarget,
-) {
+fn render_zoom_overlay(frame: &mut Frame, state: &RenderState, main_area: Rect, zoom: &ZoomTarget) {
     // [2] Dim every cell in main_area.
     {
         let buf = frame.buffer_mut();
@@ -2028,10 +2028,7 @@ fn render_zoom_overlay(
         .borders(Borders::ALL)
         .border_type(BorderType::Rounded)
         .border_style(state.theme.border_focused)
-        .title(Span::styled(
-            " z · Esc to exit zoom ",
-            state.theme.text_dim,
-        ));
+        .title(Span::styled(" z · Esc to exit zoom ", state.theme.text_dim));
     let inner_rect = block.inner(zoom_rect);
     frame.render_widget(block, zoom_rect);
 

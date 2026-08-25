@@ -101,9 +101,7 @@ impl TimerEditBuffer {
         }
     }
     fn to_duration(&self) -> Duration {
-        Duration::from_secs(
-            self.hh as u64 * 3600 + self.mm as u64 * 60 + self.ss as u64,
-        )
+        Duration::from_secs(self.hh as u64 * 3600 + self.mm as u64 * 60 + self.ss as u64)
     }
     /// Inject one digit into the focused field. Semantics depend on
     /// how many digits have landed in the current field already:
@@ -223,8 +221,7 @@ pub(super) fn alarm_burst_index(fired_at: SystemTime) -> u128 {
     let elapsed = SystemTime::now()
         .duration_since(fired_at)
         .unwrap_or(Duration::ZERO);
-    let cycle_period =
-        ALARM_FLASH_GAP * ALARM_BEEPS_PER_BURST * 2 + ALARM_BURST_GAP;
+    let cycle_period = ALARM_FLASH_GAP * ALARM_BEEPS_PER_BURST * 2 + ALARM_BURST_GAP;
     elapsed.as_nanos() / cycle_period.as_nanos()
 }
 
@@ -238,8 +235,7 @@ pub(super) fn alarm_flash_on(fired_at: SystemTime) -> bool {
     let elapsed = SystemTime::now()
         .duration_since(fired_at)
         .unwrap_or(Duration::ZERO);
-    let burst_period =
-        ALARM_FLASH_GAP * ALARM_BEEPS_PER_BURST * 2 + ALARM_BURST_GAP;
+    let burst_period = ALARM_FLASH_GAP * ALARM_BEEPS_PER_BURST * 2 + ALARM_BURST_GAP;
     let in_cycle = Duration::from_nanos((elapsed.as_nanos() % burst_period.as_nanos()) as u64);
     let burst_window = ALARM_FLASH_GAP * ALARM_BEEPS_PER_BURST * 2;
     if in_cycle >= burst_window {
@@ -332,8 +328,7 @@ impl ClockWidget {
             && !matches!(phase, TimerPhase::Idle | TimerPhase::Editing { .. })
         {
             let elapsed_frac = {
-                let elapsed_secs =
-                    duration.as_secs_f64() - remaining.as_secs_f64();
+                let elapsed_secs = duration.as_secs_f64() - remaining.as_secs_f64();
                 (elapsed_secs / duration.as_secs_f64()).clamp(0.0, 1.0)
             };
             const BAR_INNER: usize = 40;
@@ -348,15 +343,9 @@ impl ClockWidget {
             let detail_str = format_timer_detail(&phase, remaining);
             if (lines.len() as u16) + 2 < inner.height {
                 lines.push(Line::from(""));
-                lines.push(Line::from(Span::styled(
-                    bar_str,
-                    self.theme.text_focused,
-                )));
+                lines.push(Line::from(Span::styled(bar_str, self.theme.text_focused)));
                 if (lines.len() as u16) < inner.height {
-                    lines.push(Line::from(Span::styled(
-                        detail_str,
-                        self.theme.text_dim,
-                    )));
+                    lines.push(Line::from(Span::styled(detail_str, self.theme.text_dim)));
                 }
             }
         }
@@ -421,9 +410,7 @@ impl ClockWidget {
             // [SS] tag is replaced by the live label row above.
             let hint = match &phase {
                 TimerPhase::Idle => "Space start · e edit · r reset".to_string(),
-                TimerPhase::Editing { .. } => {
-                    "←/→/h/l field   ↵ set   Esc cancel".to_string()
-                }
+                TimerPhase::Editing { .. } => "←/→/h/l field   ↵ set   Esc cancel".to_string(),
                 TimerPhase::Running { .. } => unreachable!(),
                 TimerPhase::Paused { remaining } => {
                     // "Paused at the configured duration" really
@@ -436,7 +423,9 @@ impl ClockWidget {
                         "Space resume · r reset · e edit".to_string()
                     }
                 }
-                TimerPhase::Fired { .. } => "Time's up! Space / Enter / click to dismiss".to_string(),
+                TimerPhase::Fired { .. } => {
+                    "Time's up! Space / Enter / click to dismiss".to_string()
+                }
             };
 
             // Push a separator blank line before the hint when
@@ -489,12 +478,9 @@ impl ClockWidget {
         // (idx → field) map below is the source of truth for which
         // glyphs belong to which field; colons (idx 2, 5) stay quiet
         // regardless of focus.
-        let chars: Vec<char> = format!(
-            "{:02}:{:02}:{:02}",
-            edit.hh, edit.mm, edit.ss
-        )
-        .chars()
-        .collect();
+        let chars: Vec<char> = format!("{:02}:{:02}:{:02}", edit.hh, edit.mm, edit.ss)
+            .chars()
+            .collect();
         let focused = edit.field;
         let blink_on = edit_blink_on();
         let quiet = self.theme.text_focused;
@@ -627,12 +613,13 @@ impl ClockWidget {
                 let prior = TimerPhase::Paused { remaining };
                 (remaining, prior)
             }
-            TimerPhase::Paused { remaining } => {
-                (*remaining, TimerPhase::Paused { remaining: *remaining })
-            }
-            TimerPhase::Fired { .. } | TimerPhase::Idle => {
-                (st.timer.duration, TimerPhase::Idle)
-            }
+            TimerPhase::Paused { remaining } => (
+                *remaining,
+                TimerPhase::Paused {
+                    remaining: *remaining,
+                },
+            ),
+            TimerPhase::Fired { .. } | TimerPhase::Idle => (st.timer.duration, TimerPhase::Idle),
             TimerPhase::Editing { .. } => return, // already editing
         };
         st.timer.edit = TimerEditBuffer::from_duration(seed.0);

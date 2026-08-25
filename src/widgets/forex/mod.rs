@@ -415,7 +415,9 @@ impl ForexWidget {
         // blank list until the first poll completes).
         let mut initial_state = ForexState::default();
         initial_state.poll = crate::polling::PollTracker::new(poll_interval);
-        if let Some(entry) = cache.load::<HashMap<String, ForexQuote>>(&quotes_cache_key(CACHE_KEY_QUOTES_PREFIX, period)) {
+        if let Some(entry) = cache
+            .load::<HashMap<String, ForexQuote>>(&quotes_cache_key(CACHE_KEY_QUOTES_PREFIX, period))
+        {
             initial_state.poll.seed_from_cache_age(entry.age());
             initial_state.quotes = entry
                 .value
@@ -459,11 +461,7 @@ impl ForexWidget {
         if let Some(code) = persisted_code {
             let rows = widget.all_rows();
             if let Some(idx) = rows.iter().position(|r| r.eq_ignore_ascii_case(&code)) {
-                widget
-                    .state
-                    .lock()
-                    .expect("forex state poisoned")
-                    .selected = idx;
+                widget.state.lock().expect("forex state poisoned").selected = idx;
             }
         }
         widget
@@ -618,7 +616,10 @@ impl ForexWidget {
             st.dirty = true;
             drop(st);
             if persist_cache && !snapshot.is_empty() {
-                if let Err(err) = cache.store(&quotes_cache_key(CACHE_KEY_QUOTES_PREFIX, period), &snapshot) {
+                if let Err(err) = cache.store(
+                    &quotes_cache_key(CACHE_KEY_QUOTES_PREFIX, period),
+                    &snapshot,
+                ) {
                     tracing::warn!(error = %err, "forex cache store failed");
                 }
             }
@@ -2758,17 +2759,12 @@ fn render_graph_panel(
     let line = if matches!(period, Period::Day) {
         // 1D positions labels at the same columns the vertical guides
         // sit at, so the text reads as labeling the line above.
-        let items: Vec<(usize, &str)> = day_markers
-            .iter()
-            .map(|(c, l)| (*c, l.as_str()))
-            .collect();
+        let items: Vec<(usize, &str)> = day_markers.iter().map(|(c, l)| (*c, l.as_str())).collect();
         lay_out_x_axis_labels_at_cols(&items, plot_w as usize)
     } else if let Some((_, week_markers)) = &week_window {
         // 1W: 7 day-of-week labels under their guide columns.
-        let items: Vec<(usize, &str)> = week_markers
-            .iter()
-            .map(|(c, l)| (*c, l.as_str()))
-            .collect();
+        let items: Vec<(usize, &str)> =
+            week_markers.iter().map(|(c, l)| (*c, l.as_str())).collect();
         lay_out_x_axis_labels_at_cols(&items, plot_w as usize)
     } else if !annotations.is_empty() && quote.series_timestamps.len() >= 2 {
         // Place each annotation's label at the column matching its
@@ -2787,7 +2783,10 @@ fn render_graph_panel(
                     ann.bar_index as f64 / (n - 1) as f64
                 };
                 let col = (frac * (trace_w as f64 - 1.0)).round() as usize;
-                (col.min(trace_w.saturating_sub(1) as usize), ann.label.as_str())
+                (
+                    col.min(trace_w.saturating_sub(1) as usize),
+                    ann.label.as_str(),
+                )
             })
             .collect();
         lay_out_x_axis_labels_at_cols(&cols, plot_w as usize)
@@ -2910,7 +2909,6 @@ fn render_period_toggle_bar(
         ranges,
     }
 }
-
 
 // `primary_unit` — same scaling factor as the graph (see
 // `render_graph_panel`). All rate-shaped stats (Rate, Prev Close, Day
@@ -3047,13 +3045,16 @@ fn render_stats_panel(
                 low * primary_unit,
                 high * primary_unit,
                 q.price * primary_unit,
-                theme.text_dim,   // "52w " label → gray/dim
-                theme.text_plain, // low/high numbers → white/plain
+                theme.text_dim,     // "52w " label → gray/dim
+                theme.text_plain,   // low/high numbers → white/plain
                 theme.text_focused, // ├──●──┤ bar → highlight/accent
             ));
         }
         _ => {
-            lines.push(Line::from(Span::styled("52w —".to_string(), theme.text_dim)));
+            lines.push(Line::from(Span::styled(
+                "52w —".to_string(),
+                theme.text_dim,
+            )));
         }
     }
 
@@ -3066,7 +3067,6 @@ fn stat_line(label: &str, value: &str, theme: &Theme) -> Line<'static> {
         Span::styled(value.to_string(), theme.text_plain),
     ])
 }
-
 
 /// Period change %: 1D uses prev-close convention; longer windows
 /// compare to the first sample of the series.

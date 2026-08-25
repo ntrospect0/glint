@@ -293,7 +293,10 @@ impl ClockWidget {
     }
 
     /// Returns (HH:MM[:SS], AM/PM, date) for the effective primary timezone.
-    pub(super) fn render_strings(&self, now_utc: DateTime<chrono::Utc>) -> (String, String, String) {
+    pub(super) fn render_strings(
+        &self,
+        now_utc: DateTime<chrono::Utc>,
+    ) -> (String, String, String) {
         match self.effective_tz() {
             Some(tz) => self.format_parts(now_utc.with_timezone(&tz)),
             None => self.format_parts(now_utc.with_timezone(&Local)),
@@ -502,10 +505,7 @@ impl ClockWidget {
                 width: inner.width,
                 height: top_h.min(inner.height),
             };
-            frame.render_widget(
-                Paragraph::new(lines).alignment(Alignment::Center),
-                top_rect,
-            );
+            frame.render_widget(Paragraph::new(lines).alignment(Alignment::Center), top_rect);
             // One blank row between the primary face's day/date line and the
             // timezone card grid below.
             const TOP_GRID_GAP: u16 = 1;
@@ -610,8 +610,7 @@ impl ClockWidget {
                     .unwrap_or(0);
                 // 2 cells for the leading "▸ " / "  " selector
                 // marker, 2 cells of gap between label and time.
-                let available_label_w =
-                    (inner.width as usize).saturating_sub(time_w + 4);
+                let available_label_w = (inner.width as usize).saturating_sub(time_w + 4);
                 let max_label = widest_label.min(available_label_w).max(1);
                 // Local — and whichever entry the big-digit display is showing
                 // — get colored so the user can see at a glance which row
@@ -822,14 +821,8 @@ impl ClockWidget {
             if label_y < inner.bottom() {
                 // City name with the zone's day/night glyph to its right.
                 // Reserve 2 cols (" ☀") so the glyph survives truncation.
-                let city = crate::text::truncate(
-                    label,
-                    (inner.width as usize).saturating_sub(2),
-                );
-                let label_span = Span::styled(
-                    format!("{city} {glyph}"),
-                    self.theme.text_dim,
-                );
+                let city = crate::text::truncate(label, (inner.width as usize).saturating_sub(2));
+                let label_span = Span::styled(format!("{city} {glyph}"), self.theme.text_dim);
                 frame.render_widget(
                     Paragraph::new(Line::from(label_span)).alignment(Alignment::Center),
                     Rect::new(inner.x, label_y, inner.width, 1),
@@ -851,7 +844,6 @@ impl ClockWidget {
         }
     }
 }
-
 
 fn format_clock_entry<T: TimeZone>(t: &DateTime<T>) -> String
 where

@@ -373,10 +373,7 @@ fn render_preset_preview(frame: &mut Frame, area: Rect, preset: &Preset) {
     )));
     lines.push(Line::from(""));
     for row in &preset.ascii {
-        lines.push(Line::from(Span::styled(
-            row.clone(),
-            style::value_idle(),
-        )));
+        lines.push(Line::from(Span::styled(row.clone(), style::value_idle())));
     }
     lines.push(Line::from(""));
     lines.push(Line::from(Span::styled(

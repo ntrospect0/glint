@@ -30,8 +30,14 @@ mod tests {
     #[test]
     fn quotes_cache_key_round_trips_known_prefixes() {
         assert_eq!(quotes_cache_key("quotes-", Period::Day), "quotes-1d");
-        assert_eq!(quotes_cache_key("quotes-", Period::YearToDate), "quotes-ytd");
+        assert_eq!(
+            quotes_cache_key("quotes-", Period::YearToDate),
+            "quotes-ytd"
+        );
         assert_eq!(quotes_cache_key("fx-quotes-", Period::Year), "fx-quotes-1y");
-        assert_eq!(quotes_cache_key("fx-quotes-", Period::TenYear), "fx-quotes-10y");
+        assert_eq!(
+            quotes_cache_key("fx-quotes-", Period::TenYear),
+            "fx-quotes-10y"
+        );
     }
 }

@@ -389,15 +389,24 @@ mod tests {
         let text = toml::to_string_pretty(&state).unwrap();
         let parsed: RuntimeState = toml::from_str(&text).unwrap();
         assert_eq!(
-            parsed.stocks.get("stocks").and_then(|e| e.selected_symbol.as_deref()),
+            parsed
+                .stocks
+                .get("stocks")
+                .and_then(|e| e.selected_symbol.as_deref()),
             Some("NVDA")
         );
         assert_eq!(
-            parsed.stocks.get("stocks").and_then(|e| e.period.as_deref()),
+            parsed
+                .stocks
+                .get("stocks")
+                .and_then(|e| e.period.as_deref()),
             Some("1W")
         );
         assert_eq!(
-            parsed.forex.get("forex").and_then(|e| e.selected_code.as_deref()),
+            parsed
+                .forex
+                .get("forex")
+                .and_then(|e| e.selected_code.as_deref()),
             Some("EUR")
         );
         assert_eq!(

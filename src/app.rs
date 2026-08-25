@@ -392,11 +392,7 @@ impl App {
             return;
         };
         // Restore focus_idx to the position of the zoom target's parent.
-        if let Some(pos) = self
-            .focus_order
-            .iter()
-            .position(|w| w == &zoom.parent_id)
-        {
+        if let Some(pos) = self.focus_order.iter().position(|w| w == &zoom.parent_id) {
             self.focus_idx = pos;
         }
     }
@@ -452,7 +448,10 @@ impl App {
                 parent.switch_to_composite_child(child);
             }
         }
-        self.zoom_target = Some(ZoomTarget { parent_id, child_id });
+        self.zoom_target = Some(ZoomTarget {
+            parent_id,
+            child_id,
+        });
     }
 
     /// Advance the zoom target by one step in focus order. `forward = true`
@@ -1359,8 +1358,7 @@ pub async fn run(config_path_override: Option<PathBuf>) -> Result<()> {
                         match mouse.kind {
                             MouseEventKind::Down(MouseButton::Left) => {
                                 if let Some((id, cell_area)) = target {
-                                    if let Some(pos) =
-                                        app.focus_order.iter().position(|w| w == &id)
+                                    if let Some(pos) = app.focus_order.iter().position(|w| w == &id)
                                     {
                                         // Focus moved → the highlight changes, so a
                                         // repaint is warranted regardless of what the
@@ -1430,8 +1428,7 @@ pub async fn run(config_path_override: Option<PathBuf>) -> Result<()> {
                 // `stack_hidden_poll_ratio` cadence — mirrors how StackWidget
                 // gates hidden children.  The zoom target always updates at
                 // full rate so its data stays live inside the frame (Req 4).
-                app.zoom_backdrop_tick_counter =
-                    app.zoom_backdrop_tick_counter.wrapping_add(1);
+                app.zoom_backdrop_tick_counter = app.zoom_backdrop_tick_counter.wrapping_add(1);
                 let ratio = app.config.global.stack_hidden_poll_ratio.max(1) as u64;
                 let allow_backdrop_tick = app.zoom_target.is_none()
                     || ratio == 1
@@ -1440,9 +1437,7 @@ pub async fn run(config_path_override: Option<PathBuf>) -> Result<()> {
                     app.zoom_target.as_ref().map(|z| z.parent_id.clone());
                 for id in app.manager.ids().to_vec() {
                     // Skip backdrop widgets on non-quota ticks while zoomed.
-                    if !allow_backdrop_tick
-                        && zoom_parent_id.as_deref() != Some(id.as_str())
-                    {
+                    if !allow_backdrop_tick && zoom_parent_id.as_deref() != Some(id.as_str()) {
                         continue;
                     }
                     if let Some(w) = app.manager.get_mut(&id) {
@@ -1850,7 +1845,10 @@ mod tests {
             app.retarget_zoom_cycle(true);
         }
         let final_id = app.zoom_target.as_ref().unwrap().parent_id.clone();
-        assert_eq!(start_id, final_id, "cycling forward n times should wrap back to start");
+        assert_eq!(
+            start_id, final_id,
+            "cycling forward n times should wrap back to start"
+        );
     }
 
     /// `assign_shortcuts` never assigns 'z' — it is reserved for zoom.

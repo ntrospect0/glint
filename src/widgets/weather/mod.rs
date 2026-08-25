@@ -221,8 +221,7 @@ const MIN_BOTTOM_ROWS_L3: u16 = 6;
 /// Lowest body-height threshold under which any art layout fits
 /// (L3, the most aggressive compression). Below this, art is
 /// hidden and the body falls back to the no-art text layout.
-const ART_THRESHOLD: u16 =
-    HEADER_ROWS + FIXED_ART_ROWS + ART_TO_BOTTOM_SPACER + MIN_BOTTOM_ROWS_L3;
+const ART_THRESHOLD: u16 = HEADER_ROWS + FIXED_ART_ROWS + ART_TO_BOTTOM_SPACER + MIN_BOTTOM_ROWS_L3;
 
 /// Progressive compression tier for the art layout. Picked from
 /// `body_h` in [`pick_art_layout`]; each step buys 1 row of
@@ -482,16 +481,19 @@ impl WeatherWidget {
         let key = loc_key(loc.latitude, loc.longitude);
         // Skip duplicates — adding the same coords twice leaves two
         // rows ticking in lockstep and confuses navigation.
-        let already_tracked = self.config.cities.iter().any(|c| {
-            loc_key(c.latitude, c.longitude) == key
-        }) || self
-            .state
-            .lock()
-            .expect("weather state poisoned")
-            .location
-            .as_ref()
-            .map(|h| loc_key(h.latitude, h.longitude) == key)
-            .unwrap_or(false);
+        let already_tracked = self
+            .config
+            .cities
+            .iter()
+            .any(|c| loc_key(c.latitude, c.longitude) == key)
+            || self
+                .state
+                .lock()
+                .expect("weather state poisoned")
+                .location
+                .as_ref()
+                .map(|h| loc_key(h.latitude, h.longitude) == key)
+                .unwrap_or(false);
         if already_tracked {
             // Still discard the transient so `:weather Foo` on an
             // already-tracked city resolves cleanly.
@@ -578,7 +580,11 @@ impl WeatherWidget {
         // is still in range so the user sees an obvious "the row
         // you were on is gone" landing pad rather than a silent jump.
         let new_total = 1 + self.config.cities.len() + {
-            if st.transient_location.is_some() { 1 } else { 0 }
+            if st.transient_location.is_some() {
+                1
+            } else {
+                0
+            }
         };
         if st.selected >= new_total {
             st.selected = new_total.saturating_sub(1);
@@ -770,14 +776,11 @@ impl WeatherWidget {
             // or the very first transient lookup).
             let interval = self.poll_interval;
             let instance = self.instance.clone();
-            let tracker = st
-                .poll_by_key
-                .entry(key.clone())
-                .or_insert_with(|| {
-                    let mut t = crate::polling::PollTracker::new(interval);
-                    t.apply_jitter(&format!("weather@{instance}/{key}"));
-                    t
-                });
+            let tracker = st.poll_by_key.entry(key.clone()).or_insert_with(|| {
+                let mut t = crate::polling::PollTracker::new(interval);
+                t.apply_jitter(&format!("weather@{instance}/{key}"));
+                t
+            });
             tracker.mark_attempted();
             st.dirty = true;
         }
@@ -895,7 +898,12 @@ impl WeatherWidget {
                 let can_scroll_left = scroll_offset > 0;
                 let can_scroll_right = scroll_offset < max_scroll;
                 Some((
-                    Rect { x: inner.x, y: footer_y, width: inner.width, height: 1 },
+                    Rect {
+                        x: inner.x,
+                        y: footer_y,
+                        width: inner.width,
+                        height: 1,
+                    },
                     can_scroll_left,
                     can_scroll_right,
                 ))
@@ -915,81 +923,80 @@ impl WeatherWidget {
         //
         // `hint_parts` is built once here and returned in the layout struct so
         // the render step uses the same value without rebuilding it.
-        let (toggle_area, hint_area, hint_parts, selected_idx) =
-            if tier != ViewTier::Full {
-                let show_toggle = !carousel.is_empty();
-                let selected_idx = if carousel.is_empty() {
-                    None
-                } else {
-                    Some(
-                        self.state
-                            .lock()
-                            .expect("weather state poisoned")
-                            .selected
-                            .min(carousel.len() - 1),
-                    )
-                };
-                let kind_at_selection = selected_idx.map(|i| carousel[i].kind);
-                let hint_parts: Vec<&'static str> = {
-                    let mut v: Vec<&'static str> = Vec::with_capacity(2);
-                    if matches!(kind_at_selection, Some(CityKind::Lookup)) {
-                        v.push("+ add");
-                        v.push("x revert");
-                    }
-                    if matches!(kind_at_selection, Some(CityKind::Extra(_))) {
-                        v.push("- remove");
-                    }
-                    v
-                };
-                // Reserve the hint row whenever a carousel exists, *except*
-                // when doing so would tip the body past the art threshold —
-                // the weather glyph carries more visual signal than the
-                // small "- remove" / "+ add" hint, so we drop the hint to
-                // protect the icon. Always-reserving on Home matters too: a
-                // bare-toggle (no hint) on Home with a toggle+hint on Extra
-                // would shrink the body by one row between swipes and let
-                // CLOUD vanish while SUN survived.
-                let toggle_cost: u16 = if show_toggle { 1 } else { 0 };
-                let body_no_hint = body_h.saturating_sub(toggle_cost);
-                let body_with_hint = body_no_hint.saturating_sub(1);
-                let art_fits_no_hint = body_no_hint >= ART_THRESHOLD;
-                let art_fits_with_hint = body_with_hint >= ART_THRESHOLD;
-                let has_data = snapshot.data.is_some();
-                // Default policy: reserve a hint row whenever a carousel
-                // exists, so layout stays stable across selections.
-                // Override: drop the hint when doing so salvages the icon.
-                let show_hint = show_toggle
-                    && inner.height >= 3
-                    && !(has_data && art_fits_no_hint && !art_fits_with_hint);
-
-                let toggle_area = if show_toggle && body_h >= 2 {
-                    body_h = body_h.saturating_sub(1);
-                    footer_y = footer_y.saturating_sub(1);
-                    Some(Rect {
-                        x: inner.x,
-                        y: footer_y,
-                        width: inner.width,
-                        height: 1,
-                    })
-                } else {
-                    None
-                };
-                let hint_area = if show_hint && body_h >= 2 {
-                    body_h = body_h.saturating_sub(1);
-                    footer_y = footer_y.saturating_sub(1);
-                    Some(Rect {
-                        x: inner.x,
-                        y: footer_y,
-                        width: inner.width,
-                        height: 1,
-                    })
-                } else {
-                    None
-                };
-                (toggle_area, hint_area, hint_parts, selected_idx)
+        let (toggle_area, hint_area, hint_parts, selected_idx) = if tier != ViewTier::Full {
+            let show_toggle = !carousel.is_empty();
+            let selected_idx = if carousel.is_empty() {
+                None
             } else {
-                (None, None, Vec::new(), None)
+                Some(
+                    self.state
+                        .lock()
+                        .expect("weather state poisoned")
+                        .selected
+                        .min(carousel.len() - 1),
+                )
             };
+            let kind_at_selection = selected_idx.map(|i| carousel[i].kind);
+            let hint_parts: Vec<&'static str> = {
+                let mut v: Vec<&'static str> = Vec::with_capacity(2);
+                if matches!(kind_at_selection, Some(CityKind::Lookup)) {
+                    v.push("+ add");
+                    v.push("x revert");
+                }
+                if matches!(kind_at_selection, Some(CityKind::Extra(_))) {
+                    v.push("- remove");
+                }
+                v
+            };
+            // Reserve the hint row whenever a carousel exists, *except*
+            // when doing so would tip the body past the art threshold —
+            // the weather glyph carries more visual signal than the
+            // small "- remove" / "+ add" hint, so we drop the hint to
+            // protect the icon. Always-reserving on Home matters too: a
+            // bare-toggle (no hint) on Home with a toggle+hint on Extra
+            // would shrink the body by one row between swipes and let
+            // CLOUD vanish while SUN survived.
+            let toggle_cost: u16 = if show_toggle { 1 } else { 0 };
+            let body_no_hint = body_h.saturating_sub(toggle_cost);
+            let body_with_hint = body_no_hint.saturating_sub(1);
+            let art_fits_no_hint = body_no_hint >= ART_THRESHOLD;
+            let art_fits_with_hint = body_with_hint >= ART_THRESHOLD;
+            let has_data = snapshot.data.is_some();
+            // Default policy: reserve a hint row whenever a carousel
+            // exists, so layout stays stable across selections.
+            // Override: drop the hint when doing so salvages the icon.
+            let show_hint = show_toggle
+                && inner.height >= 3
+                && !(has_data && art_fits_no_hint && !art_fits_with_hint);
+
+            let toggle_area = if show_toggle && body_h >= 2 {
+                body_h = body_h.saturating_sub(1);
+                footer_y = footer_y.saturating_sub(1);
+                Some(Rect {
+                    x: inner.x,
+                    y: footer_y,
+                    width: inner.width,
+                    height: 1,
+                })
+            } else {
+                None
+            };
+            let hint_area = if show_hint && body_h >= 2 {
+                body_h = body_h.saturating_sub(1);
+                footer_y = footer_y.saturating_sub(1);
+                Some(Rect {
+                    x: inner.x,
+                    y: footer_y,
+                    width: inner.width,
+                    height: 1,
+                })
+            } else {
+                None
+            };
+            (toggle_area, hint_area, hint_parts, selected_idx)
+        } else {
+            (None, None, Vec::new(), None)
+        };
 
         FooterLayout {
             body_area: Rect {
@@ -1023,11 +1030,19 @@ impl WeatherWidget {
         let has_next = selected_idx + 1 < carousel.len();
         let left = Span::styled(
             if has_prev { "◂ " } else { "  " },
-            if has_prev { active_arrow } else { inactive_arrow },
+            if has_prev {
+                active_arrow
+            } else {
+                inactive_arrow
+            },
         );
         let right = Span::styled(
             if has_next { " ▸" } else { "  " },
-            if has_next { active_arrow } else { inactive_arrow },
+            if has_next {
+                active_arrow
+            } else {
+                inactive_arrow
+            },
         );
         // Label color reflects the kind: Home in the focused-text
         // accent (matches the clock widget's primary-row highlight),
@@ -1244,7 +1259,14 @@ impl Widget for WeatherWidget {
         } else if let Some(data) = &snapshot.data {
             // Compact, Standard, Expanded: ASCII art + current conditions + 3-day
             // forecast, unchanged from the pre-responsive-views code.
-            render_with_art(frame, body_area, &snapshot, data, self.config.units, &self.theme);
+            render_with_art(
+                frame,
+                body_area,
+                &snapshot,
+                data,
+                self.config.units,
+                &self.theme,
+            );
         } else {
             let lines = loading_lines(&snapshot, &self.theme);
             let mut padded: Vec<Line<'_>> = Vec::with_capacity(lines.len() + 1);
@@ -1314,7 +1336,6 @@ impl Widget for WeatherWidget {
         }
     }
 
-
     fn handle_key(&mut self, key: KeyEvent) -> EventResult {
         // Modal eats every keypress while open: y/Y commits, anything
         // else cancels. Runs first so navigation keys don't bypass
@@ -1346,11 +1367,7 @@ impl Widget for WeatherWidget {
         // cycling the single-city carousel (all cities are visible in
         // the grid simultaneously). At other tiers the carousel behaviour
         // is unchanged.
-        let last_tier = self
-            .state
-            .lock()
-            .expect("weather state poisoned")
-            .last_tier;
+        let last_tier = self.state.lock().expect("weather state poisoned").last_tier;
         match key.code {
             KeyCode::Char('x') => {
                 self.clear_transient();
@@ -1442,11 +1459,7 @@ impl Widget for WeatherWidget {
         // home after they just adopted a new city — the new
         // `WeatherState` defaults `selected` to 0 and the freshly-
         // added entry's row falls out of view.
-        let prior_selected = self
-            .state
-            .lock()
-            .expect("weather state poisoned")
-            .selected;
+        let prior_selected = self.state.lock().expect("weather state poisoned").selected;
         *self = Self::with_config(instance, new_config, app_theme, cache);
         self.shortcut = shortcut;
         // Clamp the restored cursor against the new carousel length
@@ -1619,9 +1632,7 @@ fn render_with_art(
     let mut used_top = header_height;
     let art_x = inner.x + (inner.width.saturating_sub(icon_cols)) / 2;
     // Center the drawn sprite (post-crop) inside the fixed slot.
-    let art_y = inner.y
-        + header_height
-        + FIXED_ART_ROWS.saturating_sub(drawn_icon_rows) / 2;
+    let art_y = inner.y + header_height + FIXED_ART_ROWS.saturating_sub(drawn_icon_rows) / 2;
     let art_area = Rect {
         x: art_x,
         y: art_y,
@@ -1635,7 +1646,9 @@ fn render_with_art(
     // Advance by the *slot* height (not the actual sprite height)
     // plus a 1-row spacer so the bottom block starts at a stable Y
     // regardless of which sprite is showing.
-    used_top = used_top.saturating_add(FIXED_ART_ROWS).saturating_add(ART_TO_BOTTOM_SPACER);
+    used_top = used_top
+        .saturating_add(FIXED_ART_ROWS)
+        .saturating_add(ART_TO_BOTTOM_SPACER);
 
     // Bottom section: temp/feels (or skip on L3), humidity/wind,
     // forecast, footer. Inter-section blank rows are dropped on L2
@@ -1730,9 +1743,7 @@ fn render_with_art(
     };
 
     // Per-line pad: each line computes its own indentation inline.
-    let lpad = |w: u16| -> String {
-        " ".repeat(bottom_area.width.saturating_sub(w) as usize / 2)
-    };
+    let lpad = |w: u16| -> String { " ".repeat(bottom_area.width.saturating_sub(w) as usize / 2) };
 
     // Assemble styled lines with per-line padding.
     // Temp/feels: the leading temperature keeps its yellow+bold accent via
@@ -1744,7 +1755,10 @@ fn render_with_art(
                 Span::raw(lpad(cell_width(&temp_str))),
                 Span::styled(temp_str.clone(), temp_style),
             ]));
-            lines.push(Line::from(format!("{}{feels_line}", lpad(cell_width(&feels_line)))));
+            lines.push(Line::from(format!(
+                "{}{feels_line}",
+                lpad(cell_width(&feels_line))
+            )));
             lines.push(Line::from(""));
         }
         ArtLayout::CombinedTemp => {
@@ -1767,7 +1781,10 @@ fn render_with_art(
             // Temp+feels live up in the header; nothing here.
         }
     }
-    lines.push(Line::from(format!("{}{humidity_line}", lpad(cell_width(&humidity_line)))));
+    lines.push(Line::from(format!(
+        "{}{humidity_line}",
+        lpad(cell_width(&humidity_line))
+    )));
 
     if !forecast_rows.is_empty() {
         const SEP: &str = "── Next 3 days ──";
@@ -1841,11 +1858,7 @@ const WEATHER_INTER_CARD_GAP: u16 = 1;
 /// Returns the number of terminal rows actually painted (clamped to `inner.height`),
 /// so the caller can place the next section exactly one blank line below the last
 /// conditions line.
-fn render_conditions_art_only(
-    frame: &mut Frame,
-    inner: Rect,
-    data: &WeatherData,
-) -> u16 {
+fn render_conditions_art_only(frame: &mut Frame, inner: Rect, data: &WeatherData) -> u16 {
     let (label, icon_glyph) = describe_code(data.weather_code);
     let layout = pick_art_layout(inner.height).unwrap_or(ArtLayout::TempInHeader);
 
@@ -1903,9 +1916,7 @@ fn render_conditions_art_only(
     let drawn_icon_rows = total_icon_rows.min(FIXED_ART_ROWS);
     let icon_cols = (icon.width as u16).min(inner.width);
     let art_x = inner.x + (inner.width.saturating_sub(icon_cols)) / 2;
-    let art_y = inner.y
-        + header_height
-        + FIXED_ART_ROWS.saturating_sub(drawn_icon_rows) / 2;
+    let art_y = inner.y + header_height + FIXED_ART_ROWS.saturating_sub(drawn_icon_rows) / 2;
     let art_area = Rect {
         x: art_x,
         y: art_y,
@@ -1942,9 +1953,7 @@ fn render_conditions_art_only(
         data.units.wind_label()
     );
 
-    let lpad = |w: u16| -> String {
-        " ".repeat(bottom_area.width.saturating_sub(w) as usize / 2)
-    };
+    let lpad = |w: u16| -> String { " ".repeat(bottom_area.width.saturating_sub(w) as usize / 2) };
 
     let mut lines: Vec<Line<'_>> = Vec::new();
     match layout {
@@ -1953,7 +1962,10 @@ fn render_conditions_art_only(
                 Span::raw(lpad(cell_width(&temp_str))),
                 Span::styled(temp_str.clone(), temp_style),
             ]));
-            lines.push(Line::from(format!("{}{feels_line}", lpad(cell_width(&feels_line)))));
+            lines.push(Line::from(format!(
+                "{}{feels_line}",
+                lpad(cell_width(&feels_line))
+            )));
             lines.push(Line::from(""));
         }
         ArtLayout::CombinedTemp => {
@@ -1975,7 +1987,10 @@ fn render_conditions_art_only(
         }
         ArtLayout::TempInHeader => {}
     }
-    lines.push(Line::from(format!("{}{humidity_line}", lpad(cell_width(&humidity_line)))));
+    lines.push(Line::from(format!(
+        "{}{humidity_line}",
+        lpad(cell_width(&humidity_line))
+    )));
 
     // Explicitly omit the forecast block — that is rendered separately as a
     // single consolidated 7-day listing above the hourly chart.
@@ -2026,7 +2041,12 @@ fn render_forecast_section_centered(
     let hdr = format!("{header_label}{}", "─".repeat(fill));
     frame.render_widget(
         Paragraph::new(Line::from(Span::styled(hdr, theme.text_dim))),
-        Rect { x, y, width: w, height: 1 },
+        Rect {
+            x,
+            y,
+            width: w,
+            height: 1,
+        },
     );
     y += 1;
 
@@ -2056,7 +2076,12 @@ fn render_forecast_section_centered(
         let padded = format!("{:pad$}{row}", "", pad = pad as usize);
         frame.render_widget(
             Paragraph::new(Line::from(padded)),
-            Rect { x, y, width: w, height: 1 },
+            Rect {
+                x,
+                y,
+                width: w,
+                height: 1,
+            },
         );
         y += 1;
     }
@@ -2187,7 +2212,12 @@ fn drop_render_full_column(
             label_style,
         )))
         .alignment(Alignment::Center),
-        Rect { x: area.x, y: area.y, width: area.width, height: 1 },
+        Rect {
+            x: area.x,
+            y: area.y,
+            width: area.width,
+            height: 1,
+        },
     );
     if area.height <= 1 {
         return;
@@ -2256,7 +2286,12 @@ fn drop_render_full_column(
     if hourly_rendered {
         let leftover = render_hourly_section(
             frame,
-            Rect { x: content.x, y: remaining_y, width: content.width, height: hourly_budget },
+            Rect {
+                x: content.x,
+                y: remaining_y,
+                width: content.width,
+                height: hourly_budget,
+            },
             data,
             units,
             theme,
@@ -2281,7 +2316,12 @@ fn drop_render_full_column(
     // ── Section 3: single centered forecast (7-day → 3-day fallback) ─────
     render_forecast_section_centered(
         frame,
-        Rect { x: content.x, y: remaining_y, width: content.width, height: remaining_h },
+        Rect {
+            x: content.x,
+            y: remaining_y,
+            width: content.width,
+            height: remaining_h,
+        },
         data,
         units,
         theme,
@@ -2304,9 +2344,7 @@ fn render_hourly_section(
     let hourly_pts: Vec<_> = data
         .hourly
         .iter()
-        .filter(|h| {
-            h.time >= now_naive && h.time < now_naive + chrono::Duration::hours(25)
-        })
+        .filter(|h| h.time >= now_naive && h.time < now_naive + chrono::Duration::hours(25))
         .collect();
 
     if hourly_pts.is_empty() || area.height < min_rows {
@@ -2323,7 +2361,12 @@ fn render_hourly_section(
     let hdr = format!("── Next 24h {}", "─".repeat(fill));
     frame.render_widget(
         Paragraph::new(Line::from(Span::styled(hdr, theme.text_dim))),
-        Rect { x, y, width: w, height: 1 },
+        Rect {
+            x,
+            y,
+            width: w,
+            height: 1,
+        },
     );
     y += 1;
 
@@ -2348,22 +2391,27 @@ fn render_hourly_section(
     // Minimum chart width: at least 8 braille columns so the chart is legible.
     const CHART_MIN_W: u16 = 8;
     // +1 for the padding column between chart and labels.
-    let gutter = if w > CHART_MIN_W + label_w + 1 { label_w + 1 } else { 0 };
+    let gutter = if w > CHART_MIN_W + label_w + 1 {
+        label_w + 1
+    } else {
+        0
+    };
     let chart_w = w.saturating_sub(gutter);
 
     const CHART_ROWS: u16 = 4;
     if y + CHART_ROWS <= bottom {
         let rows = crate::ui::chart::braille::render_series(
-            &temps,
-            CHART_ROWS,
-            chart_w,
-            chart_min,
-            chart_max,
+            &temps, CHART_ROWS, chart_w, chart_min, chart_max,
         );
         for (row_idx, row_str) in rows.into_iter().enumerate() {
             frame.render_widget(
                 Paragraph::new(Line::from(Span::styled(row_str, theme.text_focused))),
-                Rect { x, y, width: chart_w, height: 1 },
+                Rect {
+                    x,
+                    y,
+                    width: chart_w,
+                    height: 1,
+                },
             );
             // Render axis labels in the gutter when there is one.
             if gutter > 0 {
@@ -2383,7 +2431,12 @@ fn render_hourly_section(
                     let lbl_w = gutter.saturating_sub(pad_cols);
                     frame.render_widget(
                         Paragraph::new(Line::from(Span::styled(lbl.clone(), theme.text_dim))),
-                        Rect { x: lbl_x, y, width: lbl_w, height: 1 },
+                        Rect {
+                            x: lbl_x,
+                            y,
+                            width: lbl_w,
+                            height: 1,
+                        },
                     );
                 }
             }
@@ -2400,14 +2453,18 @@ fn render_hourly_section(
                 Span::styled(format!("{label} "), theme.text_dim),
                 Span::styled(bar, theme.text_dim),
             ])),
-            Rect { x, y, width: w, height: 1 },
+            Rect {
+                x,
+                y,
+                width: w,
+                height: 1,
+            },
         );
         y += 1;
     }
 
     bottom.saturating_sub(y)
 }
-
 
 /// Render precipitation probability as a block-character bar. Each output
 /// character covers one input slot. The bar is `width` chars wide.

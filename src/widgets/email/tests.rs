@@ -4,8 +4,8 @@
 //! Unit tests for the email widget. Split out of `mod.rs` per the repo standard.
 
 use super::*;
-use std::sync::Arc;
 use crate::widgets::test_support::buffer_text;
+use std::sync::Arc;
 
 #[test]
 fn default_config_has_outlook_and_inbox() {
@@ -166,7 +166,6 @@ fn placeholder_renders_when_provider_unconfigured() {
 }
 
 // ── Render tests (split-pane at Expanded/Full) ───────────────────────────────
-
 
 /// Construct a widget with the provider bypassed and a set of test messages
 /// pre-loaded into the in-memory state. `provider_ready` is forced true so
@@ -330,8 +329,10 @@ fn expanded_body_lines_honors_summary_toggle_and_body_cap() {
     // must surface the cached summary instead of the raw body, with no LLM.
     {
         let mut st = widget.state.lock().unwrap();
-        st.summaries
-            .insert(msg.id.clone(), SummaryState::Ready("A crisp summary.".into()));
+        st.summaries.insert(
+            msg.id.clone(),
+            SummaryState::Ready("A crisp summary.".into()),
+        );
         st.summary_view.insert(msg.id.clone(), true);
     }
     let summarized = expanded_body_lines(&msg, &widget.state, 80, true, usize::MAX);

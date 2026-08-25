@@ -237,13 +237,16 @@ pub const DEFAULT_COLORSCHEMES_TOML: &str = include_str!("defaults/colorschemes.
 
 pub const DEFAULT_LLM_TOML: &str = include_str!("defaults/llm.toml");
 
-pub const DEFAULT_ANTHROPIC_KEY_TEMPLATE: &str = include_str!("defaults/credentials/anthropic.toml");
+pub const DEFAULT_ANTHROPIC_KEY_TEMPLATE: &str =
+    include_str!("defaults/credentials/anthropic.toml");
 
 pub const DEFAULT_OPENAI_KEY_TEMPLATE: &str = include_str!("defaults/credentials/openai.toml");
 
-pub const DEFAULT_GOOGLE_CLIENT_TEMPLATE: &str = include_str!("defaults/credentials/google_client.toml");
+pub const DEFAULT_GOOGLE_CLIENT_TEMPLATE: &str =
+    include_str!("defaults/credentials/google_client.toml");
 
-pub const DEFAULT_MICROSOFT_CLIENT_TEMPLATE: &str = include_str!("defaults/credentials/microsoft_client.toml");
+pub const DEFAULT_MICROSOFT_CLIENT_TEMPLATE: &str =
+    include_str!("defaults/credentials/microsoft_client.toml");
 
 pub const DEFAULT_CALDAV_TEMPLATE: &str = include_str!("defaults/credentials/caldav.toml");
 
