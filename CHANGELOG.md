@@ -13,6 +13,9 @@ as before.
 
 ### Added
 
+- **MoonPhase widget** — half-block moon glyph, illuminated percentage, phase
+  name and a scrollable list of upcoming phases. Computed offline; configured in
+  `moonphase.toml`.
 - **Focus Zoom** (`z` / `Shift-Z`): enlarge the focused widget to a centered
   ~90% frame over a dimmed backdrop; the home cell shows a placeholder (never a
   second live copy); state is fully preserved on enter/exit; layered `Esc`;
@@ -50,6 +53,8 @@ as before.
 
 ### Fixed
 
+- Clock reads named time zones from the operating system, so recent rule
+  changes (such as British Columbia staying on UTC−7) show correctly.
 - Gallery images render centered (top-aligned) and are never upscaled.
 - Weather forecast lines no longer garble on wide panes (cell-width-correct
   layout).

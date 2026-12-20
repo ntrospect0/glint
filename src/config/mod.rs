@@ -231,6 +231,8 @@ pub const DEFAULT_CLOCK_TOML: &str = include_str!("defaults/clock.toml");
 
 pub const DEFAULT_WEATHER_TOML: &str = include_str!("defaults/weather.toml");
 
+pub const DEFAULT_MOONPHASE_TOML: &str = include_str!("defaults/moonphase.toml");
+
 pub const DEFAULT_NEWS_TOML: &str = include_str!("defaults/news.toml");
 
 pub const DEFAULT_COLORSCHEMES_TOML: &str = include_str!("defaults/colorschemes.toml");

@@ -14,6 +14,8 @@ pub mod email;
 pub mod forex;
 #[cfg(feature = "widget-gallery")]
 pub mod gallery;
+#[cfg(feature = "widget-moonphase")]
+pub mod moonphase;
 #[cfg(feature = "widget-news")]
 pub mod news;
 #[cfg(feature = "widget-notes")]

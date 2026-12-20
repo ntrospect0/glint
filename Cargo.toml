@@ -36,6 +36,7 @@ default = ["widgets-all"]
 # or break the wizard / runtime, neither of which is worth the LOC.
 widget-clock = []
 widget-weather = []
+widget-moonphase = []
 widget-calendar = ["dep:roxmltree", "dep:ical"]
 widget-news = ["dep:feed-rs", "dep:readability", "dep:url"]
 widget-stocks = []
@@ -54,6 +55,7 @@ widget-feeds = ["widget-news", "dep:image", "dep:ratatui-image"]
 widgets-all = [
   "widget-clock",
   "widget-weather",
+  "widget-moonphase",
   "widget-calendar",
   "widget-news",
   "widget-stocks",
@@ -166,6 +168,7 @@ mail-parser = { version = "0.9", optional = true }
 # `html_strip` fallback that leaked MSO-conditional comments and
 # undecoded entities.
 html2text = { version = "0.12", optional = true }
+jiff = "1"
 
 [dev-dependencies]
 wiremock = "0.6"

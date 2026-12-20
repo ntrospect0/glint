@@ -123,7 +123,7 @@ cargo install --path . --no-default-features \
   --features widget-clock,widget-weather,widget-stocks
 ```
 
-Available features: `widget-clock`, `widget-weather`, `widget-calendar`,
+Available features: `widget-clock`, `widget-weather`, `widget-moonphase`, `widget-calendar`,
 `widget-news`, `widget-stocks`, `widget-forex`, `widget-email`,
 `widget-resources`, `widget-gallery`, `widget-notes`.
 
@@ -209,6 +209,7 @@ the live keybinding overlay.
 |---|---|---|
 | **Clock** | big block-digit local time, optional secondary world clocks, configurable gradient | none |
 | **Weather** | current conditions + N-day forecast, IP geolocation fallback | [Open-Meteo](https://open-meteo.com) (free, key-less) |
+| **MoonPhase** | moon glyph, illumination, phase name and upcoming phase times | none (computed offline) |
 | **Calendar** | day / week / month views with event agenda | Google Calendar (OAuth), Microsoft Outlook (OAuth), CalDAV (iCloud / Fastmail / Nextcloud), local TOML events |
 | **News** | RSS / Atom aggregator with topic filters, keyword search (`:news <terms>`), optional per-article LLM summaries | any RSS/Atom feed; LLM provider for summaries |
 | **Stocks** | watchlist with price + change %, intraday + multi-year graphs, period toggle | [Yahoo Finance](https://finance.yahoo.com) (free, key-less) |
@@ -234,6 +235,7 @@ All files live under `~/.config/glint/`:
 | `colorschemes.toml` | named theme palettes (`default`, `chalktone`, `gruvbox`, `tokyonight`, `rosepine`, `nord`, `bluloco`, `onedark`, `miasma`) |
 | `clock.toml` | primary timezone, world clocks, big-digit gradient |
 | `weather.toml` | location, units (metric/imperial), forecast days, IP geolocation fallback |
+| `moonphase.toml` | location and time zone for phase times |
 | `news.toml` | RSS / Atom feeds, topic filters, LLM summary toggle, fetch-body strategy |
 | `stocks.toml` | watchlist, indices, default period, jump URL template |
 | `forex.toml` | primary currency, fiat watchlist, **separate crypto watchlist**, default period |

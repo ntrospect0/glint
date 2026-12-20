@@ -15,7 +15,6 @@
 
 use std::time::{Duration, SystemTime};
 
-use chrono_tz::Tz;
 use crossterm::event::{KeyEvent, KeyModifiers};
 use ratatui::{
     layout::{Alignment, Rect},
@@ -26,6 +25,7 @@ use ratatui::{
 
 use crate::ui::big_digits;
 
+use crate::timezone::Zone;
 use super::stopwatch::StopwatchState;
 use super::timer::{alarm_burst_index, alarm_flash_on, edit_blink_on, TimerPhase, TimerState};
 use super::{ClockWidget, EventResult};
@@ -98,7 +98,7 @@ pub(super) struct ClockState {
     /// world-clocks list so very long admin/country chains don't
     /// push the time column off screen. The city portion preserves
     /// any embedded commas the geocoder returned.
-    pub(super) transient_tz: Option<(String, String, Tz)>,
+    pub(super) transient_tz: Option<(String, String, Zone)>,
     /// True while a `:time <location>` geocoding request is in flight.
     pub(super) transient_searching: bool,
     /// Currently active big-digit gradient. Seeded from config at startup; the

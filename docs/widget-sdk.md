@@ -19,6 +19,7 @@ This document is the living source of truth for **what the platform offers a wid
     - [Compact formatters (`glint::format`)](#compact-formatters-glintformat)
     - [Credentials storage (`glint::credentials`)](#credentials-storage-glintcredentials)
     - [Transient status (`glint::ui::status`)](#transient-status-glintuistatus)
+    - [Time zones (`glint::timezone`)](#time-zones-glinttimezone)
     - [Confirm modal (`glint::ui::modal`)](#confirm-modal-glintuimodal)
     - [Responsive views & Focus Zoom (`ViewTier`)](#responsive-views--focus-zoom-viewtier)
 5. [Best practices](#best-practices)
@@ -514,6 +515,14 @@ The most common shape is `Option<TimedFeedback<String>>` for footer messages, bu
 - `Option<TimedFeedback<usize>>` for "which row just got copied" pulse — [`src/widgets/forex/mod.rs`](../src/widgets/forex/mod.rs) (`copy_feedback`).
 
 ---
+
+### Time zones (`glint::timezone`)
+
+For a **named** zone (`"America/Vancouver"`), use `Zone::parse(name)` and
+`zone.convert(utc)`. It reads the operating system's zone database, so rule
+changes arrive with OS updates. For the machine's own zone use
+`chrono::Local`. Avoid resolving user-supplied names with `chrono-tz`: its
+rules are frozen at the version compiled in.
 
 ### Confirm modal (`glint::ui::modal`)
 

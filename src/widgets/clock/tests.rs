@@ -134,7 +134,7 @@ fn city_from_tz_name_strips_region_and_underscores() {
 
 #[test]
 fn world_clock_entries_pin_local_during_time_override() {
-    use chrono_tz::Tz;
+    use crate::timezone::Zone;
     let cfg = ClockConfig {
         secondary_timezones: vec![SecondaryTimezone {
             label: "Tokyo".into(),
@@ -148,7 +148,7 @@ fn world_clock_entries_pin_local_during_time_override() {
         st.transient_tz = Some((
             "Berlin, Berlin, Germany".into(),
             "Berlin".into(),
-            "Europe/Berlin".parse::<Tz>().unwrap(),
+            Zone::parse("Europe/Berlin").unwrap(),
         ));
     }
     let entries = w.world_clock_entries();
@@ -307,7 +307,7 @@ fn first_press_lands_on_first_secondary_without_transient() {
 
 #[test]
 fn first_press_lands_on_first_secondary_with_transient_skipping_local_and_lookup() {
-    use chrono_tz::Tz;
+    use crate::timezone::Zone;
     let cfg = ClockConfig {
         secondary_timezones: vec![SecondaryTimezone {
             label: "Tokyo".into(),
@@ -321,7 +321,7 @@ fn first_press_lands_on_first_secondary_with_transient_skipping_local_and_lookup
         st.transient_tz = Some((
             "Berlin, Berlin, Germany".into(),
             "Berlin".into(),
-            "Europe/Berlin".parse::<Tz>().unwrap(),
+            Zone::parse("Europe/Berlin").unwrap(),
         ));
     }
     // Entries with transient = [Local, Berlin, Tokyo]; first

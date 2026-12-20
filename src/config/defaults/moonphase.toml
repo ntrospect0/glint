@@ -1,0 +1,9 @@
+# Phase times are computed offline. Location only affects how they are
+# shown: the zone, and the glyph's orientation south of the equator.
+label = "Richmond, BC"
+latitude = 49.166
+longitude = -123.133
+# IANA zone for the listed times; unset uses this computer's time.
+# timezone = "America/Vancouver"
+auto_locate = true                # only consulted when lat/lon are unset
+# shortcuts = ["o"]               # Shift+<letter> to focus

@@ -12,7 +12,6 @@
 //! the cross-mode pieces they coordinate.
 
 use chrono::{DateTime, Datelike, Local, TimeZone, Timelike};
-use chrono_tz::Tz;
 use ratatui::{
     layout::{Alignment, Rect},
     style::Style,
@@ -24,27 +23,28 @@ use ratatui::{
 use crate::ui::{big_digits, CardGrid};
 use crate::widgets::ViewTier;
 
+use crate::timezone::Zone;
 use super::{ClockWidget, EventResult};
 
 impl ClockWidget {
     /// `(Option<(full_label, _city, tz)>, searching)`. The full label
     /// is what the title row shows; callers wanting just the city
     /// name pull the second tuple element directly.
-    pub(super) fn snapshot_transient(&self) -> (Option<(String, String, Tz)>, bool) {
+    pub(super) fn snapshot_transient(&self) -> (Option<(String, String, Zone)>, bool) {
         let st = self.state.lock().expect("clock state poisoned");
         (st.transient_tz.clone(), st.transient_searching)
     }
 
     /// Effective primary timezone — transient override beats configured tz
     /// beats system local.
-    fn effective_tz(&self) -> Option<Tz> {
+    fn effective_tz(&self) -> Option<Zone> {
         self.state
             .lock()
             .expect("clock state poisoned")
             .transient_tz
             .as_ref()
-            .map(|(_, _, tz)| *tz)
-            .or(self.tz)
+            .map(|(_, _, tz)| tz.clone())
+            .or_else(|| self.tz.clone())
     }
 
     pub(super) fn lookup_location(&self, query: &str) {
@@ -71,11 +71,11 @@ impl ClockWidget {
                         tracing::warn!(query = %query, "geocoding succeeded but returned no timezone");
                         return;
                     };
-                    match tz_name.parse::<Tz>() {
-                        Ok(tz) => {
+                    match Zone::parse(tz_name) {
+                        Some(tz) => {
                             st.transient_tz = Some((loc.label.clone(), loc.city.clone(), tz));
                         }
-                        Err(_) => {
+                        None => {
                             tracing::warn!(query = %query, tz = %tz_name, "unrecognized IANA timezone");
                         }
                     }
@@ -250,7 +250,7 @@ impl ClockWidget {
         let (city, tz) = {
             let st = self.state.lock().expect("clock state poisoned");
             match &st.transient_tz {
-                Some((_full, city, tz)) => (city.clone(), *tz),
+                Some((_full, city, tz)) => (city.clone(), tz.clone()),
                 None => return EventResult::Ignored,
             }
         };
@@ -295,7 +295,7 @@ impl ClockWidget {
     /// Returns (HH:MM[:SS], AM/PM, date) for the effective primary timezone.
     pub(super) fn render_strings(&self, now_utc: DateTime<chrono::Utc>) -> (String, String, String) {
         match self.effective_tz() {
-            Some(tz) => self.format_parts(now_utc.with_timezone(&tz)),
+            Some(tz) => self.format_parts(tz.convert(now_utc)),
             None => self.format_parts(now_utc.with_timezone(&Local)),
         }
     }
@@ -340,7 +340,7 @@ impl ClockWidget {
 
     pub(super) fn ticker_string(&self, now_utc: DateTime<chrono::Utc>) -> String {
         match self.effective_tz() {
-            Some(tz) => format_ticker(now_utc.with_timezone(&tz), self.config.hour_format),
+            Some(tz) => format_ticker(tz.convert(now_utc), self.config.hour_format),
             None => format_ticker(now_utc.with_timezone(&Local), self.config.hour_format),
         }
     }
@@ -360,7 +360,7 @@ impl ClockWidget {
         let mut out: Vec<(String, String, String, &'static str)> =
             Vec::with_capacity(self.secondaries.len());
         for (label, tz) in &self.secondaries {
-            let t = now.with_timezone(tz);
+            let t = tz.convert(now);
             let hhmm = format!("{:02}:{:02}", t.hour(), t.minute());
             let day_date = format!(
                 "{} {} {}",
@@ -404,12 +404,12 @@ impl ClockWidget {
             // commas in compound city names (e.g. "Washington, D.C.")
             // are preserved by the geocoder and pass through here.
             Some((_full_label, city, tz)) => {
-                let t = now.with_timezone(&tz);
+                let t = tz.convert(now);
                 (city, format_clock_entry(&t))
             }
-            None => match self.tz {
+            None => match &self.tz {
                 Some(tz) => {
-                    let t = now.with_timezone(&tz);
+                    let t = tz.convert(now);
                     (city_from_tz_name(tz.name()), format_clock_entry(&t))
                 }
                 None => {
@@ -420,7 +420,7 @@ impl ClockWidget {
         };
         out.push((primary_label, primary_str));
         for (label, tz) in &self.secondaries {
-            let t = now.with_timezone(tz);
+            let t = tz.convert(now);
             out.push((label.clone(), format_clock_entry(&t)));
         }
         out
@@ -439,7 +439,7 @@ impl ClockWidget {
         &self,
         frame: &mut Frame,
         inner: Rect,
-        transient: Option<&(String, String, Tz)>,
+        transient: Option<&(String, String, Zone)>,
         tier: ViewTier,
     ) {
         let now = chrono::Utc::now();

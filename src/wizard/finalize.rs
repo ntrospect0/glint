@@ -700,6 +700,7 @@ fn default_seed_for(kind: &str) -> Option<&'static str> {
     match kind {
         "clock" => Some(config::DEFAULT_CLOCK_TOML),
         "weather" => Some(config::DEFAULT_WEATHER_TOML),
+        "moonphase" => Some(config::DEFAULT_MOONPHASE_TOML),
         "news" => Some(config::DEFAULT_NEWS_TOML),
         "stocks" => Some(config::DEFAULT_STOCKS_TOML),
         "calendar" => Some(config::DEFAULT_CALENDAR_TOML),

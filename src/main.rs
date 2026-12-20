@@ -25,6 +25,7 @@ mod polling;
 mod runtime_state;
 mod text;
 mod theme;
+mod timezone;
 mod ui;
 mod widgets;
 mod wizard;

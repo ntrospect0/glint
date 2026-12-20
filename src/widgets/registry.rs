@@ -84,6 +84,14 @@ pub const WIDGETS: &[WidgetDescriptor] = &[
         auth_requirements: &[],
         wizard: super::weather::wizard_descriptor,
     },
+    #[cfg(feature = "widget-moonphase")]
+    WidgetDescriptor {
+        kind: super::moonphase::KIND,
+        factory: super::moonphase::build,
+        default_in_first_run: false,
+        auth_requirements: &[],
+        wizard: super::moonphase::wizard_descriptor,
+    },
     #[cfg(feature = "widget-calendar")]
     WidgetDescriptor {
         kind: super::calendar::KIND,

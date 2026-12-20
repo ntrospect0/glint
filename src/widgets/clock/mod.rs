@@ -6,7 +6,6 @@ use std::sync::{Arc, Mutex};
 
 use anyhow::{Context, Result};
 use async_trait::async_trait;
-use chrono_tz::Tz;
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
 use ratatui::{
     layout::Rect,
@@ -17,6 +16,7 @@ use ratatui::{
 use crate::theme::Theme;
 use crate::ui::{apply_title_row, MetadataEmphasis};
 
+use crate::timezone::Zone;
 use super::{AppContext, EventResult, FocusRequest, Widget};
 
 mod clock_view;
@@ -37,10 +37,10 @@ pub struct ClockWidget {
     /// return a `&str` without per-call allocation.
     display_name_cache: String,
     config: ClockConfig,
-    tz: Option<Tz>,
+    tz: Option<Zone>,
     /// Parsed secondary timezones — entries with invalid IANA names get dropped
     /// at construction time and a warning logged.
-    secondaries: Vec<(String, Tz)>,
+    secondaries: Vec<(String, Zone)>,
     state: Arc<Mutex<ClockState>>,
     /// App-level theme; kept so live config reloads can rebuild `theme`
     /// from updated `colors` overrides.
@@ -93,12 +93,12 @@ impl ClockWidget {
         let tz = config
             .timezone
             .as_deref()
-            .and_then(|name| name.parse::<Tz>().ok());
+            .and_then(Zone::parse);
         let mut secondaries = Vec::with_capacity(config.secondary_timezones.len());
         for st in &config.secondary_timezones {
-            match st.timezone.parse::<Tz>() {
-                Ok(t) => secondaries.push((st.label.clone(), t)),
-                Err(_) => {
+            match Zone::parse(&st.timezone) {
+                Some(t) => secondaries.push((st.label.clone(), t)),
+                None => {
                     tracing::warn!(label = %st.label, timezone = %st.timezone, "invalid IANA timezone, skipping");
                 }
             }
@@ -268,7 +268,7 @@ impl Widget for ClockWidget {
                 } else if searching {
                     Some("looking up…".to_string())
                 } else {
-                    self.tz.map(|tz| tz.to_string())
+                    self.tz.as_ref().map(|tz| tz.name().to_string())
                 }
             }
             Mode::Stopwatch => Some("Stopwatch".to_string()),
@@ -565,7 +565,7 @@ impl Widget for ClockWidget {
         if searching {
             return Some("looking up…".to_string());
         }
-        self.tz.map(|tz| tz.to_string())
+        self.tz.as_ref().map(|tz| tz.name().to_string())
     }
 }
 

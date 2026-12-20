@@ -38,6 +38,7 @@ src/
 ├── event.rs                 # Event loop: crossterm input + tick + config watch
 ├── http.rs                  # Process-wide shared reqwest::Client (`shared()`)
 ├── clipboard.rs             # OSC-52 clipboard write helper
+├── timezone.rs              # Named zones from the OS database (clock, moonphase)
 ├── geolocation.rs           # IP / name-based location lookup (weather, clock)
 ├── runtime_state.rs         # Per-process state persisted to ~/.config/glint/.runtime_state.toml
 ├── cache/
@@ -59,7 +60,7 @@ src/
 │   ├── registry.rs          # WIDGETS table — add a descriptor to register
 │   ├── stack.rs             # StackWidget — composite cell holding N child widgets
 │   │                        #   with tab-strip rotation via . / ,
-│   ├── clock/, weather/, calendar/, news/, stocks/, forex/, email/,
+│   ├── clock/, weather/, moonphase/, calendar/, news/, stocks/, forex/, email/,
 │   │       resources/, gallery/, notes/
 │   │   └── mod.rs + helpers — each is a self-contained widget module
 │   │      with `pub const KIND` and `pub fn build(&WidgetCtx)`.
